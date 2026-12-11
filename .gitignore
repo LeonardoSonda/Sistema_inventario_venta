@@ -1,0 +1,11 @@
+node_modules/
+.env
+# Datos reales del negocio: NUNCA subir a GitHub (contienen ventas, hashes de contrasenas y respaldos)
+data/*
+!data/.gitkeep
+*.sqlite
+*.db
+*.db-wal
+*.db-shm
+*.migrado-*
+*.log

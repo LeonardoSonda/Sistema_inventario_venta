@@ -1,0 +1,20 @@
+{
+  "name": "tienda-core",
+  "version": "0.14.0",
+  "private": true,
+  "description": "Sistema de inventario y punto de venta multi-giro (abarrotes, papeleria, mascotas).",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node scripts/test-all.js",
+    "test:rapido": "node --test",
+    "benchmark": "node scripts/benchmark.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

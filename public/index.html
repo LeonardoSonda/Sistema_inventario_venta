@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Tienda</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <section class="login-screen" id="login-screen">
+      <form class="login-card" id="login-form">
+        <div class="login-mark">T</div>
+        <h1>Tienda</h1>
+        <p>Sistema de venta, caja e inventario</p>
+        <label>Usuario<input name="username" autocomplete="username" required /></label>
+        <label>Contrasena<input name="password" type="password" autocomplete="current-password" required /></label>
+        <button class="primary wide" type="submit"><i data-lucide="log-in"></i>Entrar</button>
+      </form>
+    </section>
+
+    <section class="login-screen hidden" id="force-password-screen">
+      <form class="login-card" id="force-password-form">
+        <div class="login-mark"><i data-lucide="key-round"></i></div>
+        <h1>Crea tu contraseña</h1>
+        <p>Por seguridad, debes cambiar la contraseña temporal antes de empezar.</p>
+        <label>Contraseña temporal<input name="current_password" type="password" autocomplete="current-password" required /></label>
+        <label>Nueva contraseña (mínimo 8, con letras y números)<input name="new_password" type="password" autocomplete="new-password" minlength="8" required /></label>
+        <label>Confirmar nueva contraseña<input name="confirm_password" type="password" autocomplete="new-password" minlength="8" required /></label>
+        <button class="primary wide" type="submit"><i data-lucide="save"></i>Guardar y continuar</button>
+      </form>
+    </section>
+
+    <section class="app-shell hidden" id="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="mark" id="brand-mark">T</div>
+          <div>
+            <strong id="brand-name">Tienda</strong>
+            <span id="user-label">POS e inventario</span>
+          </div>
+        </div>
+        <nav id="main-nav" aria-label="Secciones">
+          <div class="nav-group">
+            <span class="nav-title">Operacion</span>
+            <button class="nav-item active" data-view="pos" data-permission="pos"><i data-lucide="scan-barcode"></i>Venta</button>
+            <button class="nav-item" data-view="cash" data-permission="cash"><i data-lucide="badge-dollar-sign"></i>Caja</button>
+            <button class="nav-item" data-view="returns" data-permission="pos"><i data-lucide="rotate-ccw"></i>Devoluciones</button>
+          </div>
+          <div class="nav-group">
+            <span class="nav-title">Inventario</span>
+            <button class="nav-item" data-view="inventory" data-permission="inventory"><i data-lucide="boxes"></i>Inventario</button>
+            <button class="nav-item" data-view="purchases" data-permission="inventory"><i data-lucide="truck"></i>Compras</button>
+            <button class="nav-item" data-view="counts" data-permission="inventory"><i data-lucide="clipboard-list"></i>Conteo</button>
+            <button class="nav-item" data-view="power" data-permission="power"><i data-lucide="lightbulb"></i>Modo luz</button>
+          </div>
+          <div class="nav-group">
+            <span class="nav-title">Negocio</span>
+            <button class="nav-item" data-view="dashboard" data-permission="dashboard"><i data-lucide="layout-dashboard"></i>Dashboard</button>
+            <button class="nav-item hidden" data-view="users" data-permission="users"><i data-lucide="users"></i>Usuarios</button>
+            <button class="nav-item hidden" data-view="system" data-permission="system"><i data-lucide="shield"></i>Sistema</button>
+            <button class="nav-item" data-view="profile" data-permission="profile"><i data-lucide="user-cog"></i>Perfil</button>
+          </div>
+        </nav>
+        <button class="logout-button" id="logout-button"><i data-lucide="log-out"></i>Salir</button>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <div>
+            <h1 id="view-title">Venta rapida</h1>
+            <p id="view-subtitle">Escanea, cobra y el inventario se actualiza solo.</p>
+          </div>
+          <div class="status-pill" id="register-status">Caja sin abrir</div>
+          <button class="status-pill sync-pill" id="sync-button" title="Subir operaciones automaticas pendientes"><i data-lucide="zap"></i><span id="sync-status">Pendientes: 0</span></button>
+        </header>
+
+        <section class="view active" id="pos-view">
+          <button class="cart-fab hidden" id="cart-fab" type="button"><i data-lucide="receipt"></i><span id="cart-fab-count">0 articulos</span><strong id="cart-fab-total">$0.00</strong></button>
+          <div class="pos-layout">
+            <section class="panel sale-panel">
+              <label class="field-label" for="scan-input">Codigo de barras o codigo interno</label>
+              <div class="scan-row">
+                <input id="scan-input" autocomplete="off" placeholder="Escanea o escribe el codigo" />
+                <button class="icon-button" id="pos-camera-button" type="button" title="Escanear con la camara"><i data-lucide="camera"></i></button>
+                <button class="icon-button primary" id="scan-button" title="Agregar producto"><i data-lucide="plus"></i></button>
+              </div>
+              <div id="lookup-message" class="inline-message"></div>
+              <div class="quick-grid" id="quick-products"></div>
+            </section>
+
+            <section class="panel cart-panel">
+              <div class="panel-head">
+                <h2>Carrito</h2>
+                <button class="ghost-button" id="clear-cart"><i data-lucide="trash-2"></i>Vaciar</button>
+              </div>
+              <div id="cart-items" class="cart-items empty-state">No hay productos en el carrito.</div>
+              <div class="totals">
+                <div><span>Subtotal</span><strong id="subtotal">$0.00</strong></div>
+                <div><span>Promocion</span><strong id="discount">$0.00</strong></div>
+                <div class="total"><span>Total</span><strong id="total">$0.00</strong></div>
+              </div>
+              <div id="promotion-message" class="inline-message"></div>
+              <div class="payment-box">
+                <label class="field-label" for="cash-input">Efectivo recibido</label>
+                <input id="cash-input" type="number" min="0" step="0.01" placeholder="0.00" />
+                <div class="change-row"><span>Cambio</span><strong id="change">$0.00</strong></div>
+                <button class="primary wide" id="charge-button"><i data-lucide="receipt"></i>Cobrar</button>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="inventory-view">
+          <div class="toolbar">
+            <input id="product-search" placeholder="Buscar por nombre, codigo o barras" />
+            <button class="ghost-button" id="export-inventory-button"><i data-lucide="download"></i>Exportar</button>
+            <button class="primary" id="new-product-button"><i data-lucide="package-plus"></i>Nuevo</button>
+          </div>
+          <div class="inventory-layout">
+            <section class="panel">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Codigo</th>
+                      <th>Producto</th>
+                      <th>Tipo</th>
+                      <th>Precio</th>
+                      <th>Stock</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="products-table"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel form-panel">
+              <div class="quick-add" id="quick-add-panel">
+                <h3>Alta rapida</h3>
+                <div class="scan-row">
+                  <input id="quick-add-input" autocomplete="off" placeholder="Escribe marca o nombre (Sabritas...) o un codigo de barras" />
+                  <button type="button" class="icon-button primary" id="quick-scan-button" title="Escanear con la camara"><i data-lucide="camera"></i></button>
+                </div>
+                <div id="quick-suggestions" class="suggestions"></div>
+                <p class="panel-note" id="quick-source"></p>
+              </div>
+              <h2 id="product-form-title">Nuevo producto o servicio</h2>
+              <form id="product-form">
+                <input type="hidden" name="id" />
+                <div class="two-cols">
+                  <label>Codigo interno<input name="internal_code" maxlength="40" placeholder="Se genera solo si lo dejas vacio" /></label>
+                  <label>Codigo de barras<input name="barcode" /></label>
+                </div>
+                <label>Nombre<input name="name" maxlength="120" required /></label>
+                <label>Marca<input name="brand" maxlength="60" /></label>
+                <div class="photo-box">
+                  <img id="product-photo" class="hidden" alt="Foto del producto" />
+                  <div>
+                    <label class="ghost-button file-button"><i data-lucide="camera"></i>Tomar o elegir foto<input type="file" accept="image/*" capture="environment" id="photo-input" hidden /></label>
+                    <button type="button" class="ghost-button hidden" id="photo-remove">Quitar foto</button>
+                    <p class="panel-note">Tambien puedes pegar una imagen copiada con Ctrl+V.</p>
+                  </div>
+                </div>
+                <div id="giro-fields" class="two-cols"></div>
+                <label>Descripcion<textarea name="description" rows="2"></textarea></label>
+                <div class="two-cols">
+                  <label>Tipo
+                    <select name="item_type">
+                      <option value="producto">Producto</option>
+                      <option value="servicio">Servicio</option>
+                    </select>
+                  </label>
+                  <label>Categoria<select name="category_id" id="category-select"></select></label>
+                </div>
+                <label>Proveedor habitual<select name="supplier_id" id="supplier-select"></select></label>
+                <div class="two-cols">
+                  <label>Costo<input name="purchase_price" type="number" min="0" step="0.01" /></label>
+                  <label>Precio venta<input name="sale_price" type="number" min="0" step="0.01" required /></label>
+                </div>
+                <div class="stock-fields">
+                  <div class="two-cols">
+                    <label>Existencia<input name="stock_current" type="number" min="0" step="0.001" /></label>
+                    <label>Unidad<input name="unit_measure" list="unit-list" placeholder="pieza, hoja, kilo" /></label>
+                    <datalist id="unit-list"></datalist>
+                  </div>
+                  <label>Equivalencias
+                    <textarea name="equivalences_text" rows="2" placeholder="paquete=500&#10;caja=5000"></textarea>
+                  </label>
+                  <div class="three-cols">
+                    <label>Minimo<input name="stock_min" type="number" min="0" step="0.001" /></label>
+                    <label>Maximo<input name="stock_max" type="number" min="0" step="0.001" /></label>
+                    <label>Reorden<input name="reorder_point" type="number" min="0" step="0.001" /></label>
+                  </div>
+                </div>
+                <div id="perishable-row" class="hidden">
+                  <label class="check"><input type="checkbox" name="perishable" /> Este producto caduca</label>
+                  <label id="initial-expiry-row">Caducidad de la existencia inicial<input name="expires_at" type="date" /></label>
+                </div>
+                <label class="check" id="decimal-row"><input type="checkbox" name="allow_decimal" /> Se vende fraccionado (granel por kilo o litro)</label>
+                <div id="materials-block" class="hidden">
+                  <h3>Materiales que gasta cada unidad del servicio</h3>
+                  <div id="materials-list" class="list compact"></div>
+                  <div class="two-cols">
+                    <label>Material<select id="material-select"></select></label>
+                    <label>Cantidad<input id="material-qty" type="number" min="0.001" step="0.001" value="1" /></label>
+                  </div>
+                  <button type="button" class="ghost-button" id="add-material"><i data-lucide="plus"></i>Agregar material</button>
+                </div>
+                <label>Observaciones<textarea name="notes" rows="2"></textarea></label>
+                <div class="form-actions">
+                  <button type="button" class="ghost-button" id="reset-product-form">Limpiar</button>
+                  <button class="primary" type="submit"><i data-lucide="save"></i>Guardar</button>
+                </div>
+              </form>
+            </section>
+          </div>
+
+          <div class="inventory-tools">
+            <section class="panel">
+              <h2>Ajuste de inventario</h2>
+              <form id="stock-form" class="stock-form">
+                <label>Producto<select name="product_id" id="stock-product-select"></select></label>
+                <div class="two-cols">
+                  <label>Movimiento
+                    <select name="type">
+                      <option value="entrada">Entrada</option>
+                      <option value="salida">Salida</option>
+                      <option value="merma">Merma</option>
+                      <option value="consumo">Uso interno</option>
+                      <option value="devolucion">Devolucion</option>
+                      <option value="ajuste_manual">Ajuste manual</option>
+                    </select>
+                  </label>
+                  <label>Cantidad<input name="quantity" type="number" min="0.001" step="0.001" required /></label>
+                </div>
+                <label id="stock-expiry-row">Caducidad del lote (entradas de productos que caducan)<input name="expires_at" type="date" /></label>
+                <label>Motivo<input name="reason" placeholder="Compra, conteo fisico, producto danado..." /></label>
+                <p class="panel-note" id="stock-help"></p>
+                <label>Observaciones<textarea name="notes" rows="2"></textarea></label>
+                <button class="primary" type="submit"><i data-lucide="clipboard-check"></i>Registrar movimiento</button>
+              </form>
+            </section>
+            <section class="panel">
+              <h2>Historial reciente</h2>
+              <div id="movements-list" class="list"></div>
+            </section>
+          </div>
+
+          <div class="inventory-tools">
+            <section class="panel">
+              <h2>Promociones</h2>
+              <form id="promotion-form" class="stock-form">
+                <input type="hidden" name="id" />
+                <label>Nombre<input name="name" placeholder="Regreso a clases" required /></label>
+                <div class="two-cols">
+                  <label>Descuento %<input name="percent" type="number" min="1" max="90" step="0.01" required /></label>
+                  <label>Compra minima<input name="min_total" type="number" min="0" step="0.01" required /></label>
+                </div>
+                <label>Descripcion<input name="description" placeholder="10% en compras desde $500" /></label>
+                <label>Estado
+                  <select name="active">
+                    <option value="true">Activa</option>
+                    <option value="false">Pausada</option>
+                  </select>
+                </label>
+                <button class="primary" type="submit"><i data-lucide="badge-percent"></i>Guardar promocion</button>
+              </form>
+            </section>
+            <section class="panel">
+              <h2>Promociones activas</h2>
+              <div id="promotions-list" class="list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="purchases-view">
+          <div class="dashboard-grid">
+            <section class="panel">
+              <h2>Proveedores</h2>
+              <form id="supplier-form">
+                <label>Nombre<input name="name" required /></label>
+                <div class="two-cols">
+                  <label>Contacto<input name="contact" /></label>
+                  <label>Telefono<input name="phone" /></label>
+                </div>
+                <label>Condiciones de pago<input name="payment_terms" placeholder="Contado, 7 dias, credito..." /></label>
+                <label>Notas<textarea name="notes" rows="2"></textarea></label>
+                <button class="primary" type="submit"><i data-lucide="save"></i>Guardar proveedor</button>
+              </form>
+              <div id="suppliers-list" class="list"></div>
+            </section>
+            <section class="panel">
+              <h2>Nueva orden de compra</h2>
+              <form id="purchase-form">
+                <label>Proveedor<select name="supplier_id" id="purchase-supplier-select"></select></label>
+                <div class="two-cols">
+                  <label>Producto<select name="product_id" id="purchase-product-select"></select></label>
+                  <label>Cantidad<input name="quantity" type="number" min="0.001" step="0.001" required /></label>
+                </div>
+                <div class="two-cols">
+                  <label>Unidad
+                    <select name="unit" id="purchase-unit-select"></select>
+                  </label>
+                  <label>Costo unitario<input name="unit_cost" type="number" min="0" step="0.01" /></label>
+                </div>
+                <div class="two-cols">
+                  <label>Fecha esperada<input name="expected_at" type="date" /></label>
+                  <label>&nbsp;<button class="ghost-button wide" type="button" id="add-purchase-item"><i data-lucide="plus"></i>Agregar partida</button></label>
+                </div>
+                <label>Notas<textarea name="notes" rows="2"></textarea></label>
+                <div id="purchase-items-list" class="list compact"></div>
+                <button class="primary" type="submit"><i data-lucide="file-plus-2"></i>Crear orden</button>
+              </form>
+            </section>
+            <section class="panel wide-panel">
+              <h2>Recepcion de orden</h2>
+              <div id="receive-order-panel" class="list compact">
+                <div class="empty-state">Selecciona "Recibir pendiente" en una orden.</div>
+              </div>
+            </section>
+            <section class="panel wide-panel">
+              <h2>Ordenes de compra</h2>
+              <div id="purchase-orders-list" class="list compact"></div>
+            </section>
+            <section class="panel wide-panel">
+              <h2>Lotes y caducidades</h2>
+              <div id="lots-list" class="list compact"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="returns-view">
+          <div class="dashboard-grid">
+            <section class="panel">
+              <h2>Ventas recientes</h2>
+              <div id="return-sales-list" class="list compact"></div>
+            </section>
+            <section class="panel">
+              <h2>Registrar devolucion</h2>
+              <form id="return-form">
+                <label>Producto vendido<select name="sale_item_id" id="return-item-select"></select></label>
+                <div class="two-cols">
+                  <label>Cantidad<input name="quantity" type="number" min="0.001" step="0.001" required /></label>
+                  <label>Destino
+                    <select name="destination">
+                      <option value="inventario">Regresa a inventario</option>
+                      <option value="merma">Merma / danado</option>
+                    </select>
+                  </label>
+                </div>
+                <label>Motivo<input name="reason" placeholder="Producto defectuoso, equivocado..." required /></label>
+                <div id="return-supervisor" class="hidden">
+                  <p class="panel-note">Autorización del dueño requerida para devolver.</p>
+                  <div class="two-cols">
+                    <label>Usuario del dueño<input name="supervisor_username" autocomplete="off" /></label>
+                    <label>Contraseña del dueño<input name="supervisor_password" type="password" autocomplete="off" /></label>
+                  </div>
+                </div>
+                <button class="primary" type="submit"><i data-lucide="rotate-ccw"></i>Registrar devolucion</button>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="counts-view">
+          <div class="dashboard-grid">
+            <section class="panel">
+              <h2>Conteo fisico</h2>
+              <form id="count-form">
+                <label>Producto<select name="product_id" id="count-product-select"></select></label>
+                <label>Cantidad fisica contada<input name="physical_quantity" type="number" min="0" step="0.001" required /></label>
+                <label>Notas<textarea name="notes" rows="2" placeholder="Zona, anaquel o motivo"></textarea></label>
+                <button class="primary" type="submit"><i data-lucide="clipboard-check"></i>Aplicar conteo</button>
+              </form>
+            </section>
+            <section class="panel">
+              <h2>Conteos recientes</h2>
+              <div id="counts-list" class="list compact"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="power-view">
+          <div class="dashboard-grid">
+            <section class="panel">
+              <h2>Modo luz</h2>
+              <p class="panel-note">Usalo cuando la operacion se apunto en libreta porque no habia luz o sistema. Al volver, capturas aqui lo vendido o movido.</p>
+              <form id="power-form">
+                <label>Producto o servicio<select name="product_id" id="power-product-select"></select></label>
+                <div class="two-cols">
+                  <label>Operacion
+                    <select name="type">
+                      <option value="venta">Venta anotada</option>
+                      <option value="entrada">Entrada anotada</option>
+                      <option value="salida">Salida anotada</option>
+                      <option value="merma">Merma anotada</option>
+                    </select>
+                  </label>
+                  <label>Cantidad<input name="quantity" type="number" min="0.001" step="0.001" required /></label>
+                </div>
+                <div class="two-cols">
+                  <label>Efectivo recibido<input name="amount_received" type="number" min="0" step="0.01" placeholder="Solo para venta" /></label>
+                  <label>Fecha/hora real<input name="occurred_at" type="datetime-local" /></label>
+                </div>
+                <label>Motivo<input name="reason" placeholder="Se fue la luz, captura de libreta..." /></label>
+                <label>Notas<textarea name="notes" rows="2"></textarea></label>
+                <button class="primary" type="submit"><i data-lucide="upload-cloud"></i>Subir operacion</button>
+              </form>
+            </section>
+            <section class="panel">
+              <h2>Como usarlo</h2>
+              <div class="list compact">
+                <div class="list-row"><strong>1. Durante el corte</strong><span>Anota producto, cantidad, pago y hora en libreta.</span></div>
+                <div class="list-row"><strong>2. Cuando vuelva el sistema</strong><span>Captura cada operacion en este apartado.</span></div>
+                <div class="list-row"><strong>3. El sistema actualiza</strong><span>Ventas, caja, inventario e historial.</span></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="dashboard-view">
+          <section class="panel action-panel">
+            <div class="panel-head">
+              <h2>Que deberia hacer hoy</h2>
+              <button class="ghost-button" id="backup-button"><i data-lucide="database-backup"></i>Crear respaldo</button>
+            </div>
+            <div id="owner-actions" class="action-grid"></div>
+            <div id="backups-list" class="list compact"></div>
+          </section>
+          <div class="metrics owner-metrics">
+            <article><span>Ventas de hoy</span><strong id="metric-sales">$0.00</strong><small id="metric-count">0 ventas</small></article>
+            <article><span>Ganancia estimada</span><strong id="metric-profit">$0.00</strong><small id="metric-cashflow">Balance despues de costos</small></article>
+            <article><span>Clientes atendidos</span><strong id="metric-clients">0</strong><small>Tickets cobrados hoy</small></article>
+            <article><span>Ticket promedio</span><strong id="metric-ticket">$0.00</strong><small>Promedio por venta</small></article>
+          </div>
+          <div class="metrics secondary-metrics">
+            <article><span>Venta semanal</span><strong id="metric-week">$0.00</strong><small id="metric-week-count">0 ventas</small></article>
+            <article><span>Venta mensual</span><strong id="metric-month">$0.00</strong><small id="metric-month-count">0 ventas</small></article>
+            <article id="metric-services-card"><span>Servicios hoy</span><strong id="metric-services">$0.00</strong><small>Copias, impresiones y trabajos</small></article>
+            <article><span>Inventario urgente</span><strong id="metric-low">0</strong><small>Stock minimo o agotado</small></article>
+          </div>
+          <div class="dashboard-grid">
+            <section class="panel chart-panel wide-panel">
+              <div class="panel-head">
+                <h2>Ventas de los ultimos 7 dias</h2>
+                <span class="panel-note">Tendencia diaria</span>
+              </div>
+              <div id="sales-chart" class="bar-chart"></div>
+            </section>
+            <section class="panel chart-panel wide-panel">
+              <div class="panel-head">
+                <h2>Horas pico</h2>
+                <span class="panel-note">Ultimos 30 dias</span>
+              </div>
+              <div id="heatmap-chart" class="heatmap"></div>
+            </section>
+            <section class="panel">
+              <h2>Mas vendidos hoy</h2>
+              <div id="top-products" class="list"></div>
+            </section>
+            <section class="panel">
+              <h2>Inventario por atender</h2>
+              <div id="low-stock" class="list"></div>
+            </section>
+            <section class="panel">
+              <h2>Servicios vs productos</h2>
+              <div id="service-breakdown" class="split-bars"></div>
+            </section>
+            <section class="panel">
+              <h2>Stock de lento movimiento</h2>
+              <div id="slow-moving" class="list"></div>
+            </section>
+            <section class="panel" id="materials-panel">
+              <h2>Consumo de materiales (30 dias)</h2>
+              <div id="materials-usage" class="list"></div>
+            </section>
+            <section class="panel" id="expiring-panel">
+              <h2>Caducidades / lotes</h2>
+              <div id="expiring-lots" class="list"></div>
+            </section>
+            <section class="panel">
+              <h2>Restaurar respaldo</h2>
+              <div id="restore-panel" class="list compact">
+                <div class="empty-state">Selecciona vista previa en un respaldo.</div>
+              </div>
+            </section>
+            <section class="panel">
+              <h2>Ventas recientes</h2>
+              <div id="recent-sales" class="list"></div>
+            </section>
+            <section class="panel">
+              <h2>Notificaciones</h2>
+              <div id="notifications" class="list"></div>
+            </section>
+            <section class="panel wide-panel">
+              <h2>Auditoria reciente</h2>
+              <div id="activity-list" class="list compact"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="cash-view">
+          <div class="cash-grid">
+            <section class="panel">
+              <h2>Abrir caja</h2>
+              <label class="field-label" for="opening-cash">Efectivo inicial</label>
+              <input id="opening-cash" type="number" min="0" step="0.01" placeholder="0.00" />
+              <button class="primary wide" id="open-register"><i data-lucide="unlock"></i>Abrir caja</button>
+            </section>
+            <section class="panel">
+              <h2>Cerrar caja</h2>
+              <label class="field-label" for="closing-cash">Efectivo final contado</label>
+              <input id="closing-cash" type="number" min="0" step="0.01" placeholder="0.00" />
+              <button class="danger wide" id="close-register"><i data-lucide="lock"></i>Cerrar caja</button>
+            </section>
+            <section class="panel">
+              <h2>Estado</h2>
+              <div id="cash-state" class="cash-state">Sin caja abierta.</div>
+            </section>
+          </div>
+          <section class="panel cash-history-panel">
+            <h2>Cortes recientes</h2>
+            <div id="register-history" class="list"></div>
+          </section>
+        </section>
+
+
+        <section class="view" id="users-view">
+          <div class="dashboard-grid">
+            <section class="panel">
+              <h2>Equipo</h2>
+              <div id="users-list" class="list"></div>
+            </section>
+            <section class="panel">
+              <h2>Nuevo usuario</h2>
+              <form id="user-form">
+                <label>Nombre<input name="name" maxlength="80" required /></label>
+                <div class="two-cols">
+                  <label>Usuario<input name="username" maxlength="32" autocomplete="off" required /></label>
+                  <label>Rol<select name="role" id="user-role-select"></select></label>
+                </div>
+                <label>Contraseña temporal<input name="password" type="password" autocomplete="new-password" minlength="8" required /></label>
+                <p class="panel-note">La persona deberá cambiarla en su primer inicio de sesión.</p>
+                <button class="primary" type="submit"><i data-lucide="plus"></i>Crear usuario</button>
+              </form>
+            </section>
+            <section class="panel hidden" id="reset-panel">
+              <h2>Restablecer contraseña</h2>
+              <form id="reset-form">
+                <input type="hidden" name="user_id" />
+                <p class="panel-note" id="reset-target"></p>
+                <label>Nueva contraseña temporal<input name="new_password" type="password" autocomplete="new-password" minlength="8" required /></label>
+                <label>Tu contraseña (para confirmar)<input name="admin_password" type="password" autocomplete="current-password" required /></label>
+                <button class="primary" type="submit"><i data-lucide="key-round"></i>Restablecer</button>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="system-view">
+          <div class="dashboard-grid">
+            <section class="panel">
+              <h2>Giro del negocio</h2>
+              <p class="panel-note" id="giro-current"></p>
+              <form id="giro-form">
+                <label>Giro<select name="business_mode" id="giro-select"></select></label>
+                <label>Nombre del negocio<input name="business_name" maxlength="80" /></label>
+                <label class="check"><input type="checkbox" name="load_starter_catalog" /> Cargar categorías y productos de muestra del giro</label>
+                <label class="check"><input type="checkbox" name="lock" checked /> Bloquear el giro después de aplicar</label>
+                <label>Tu contraseña de administrador<input name="password" type="password" autocomplete="current-password" required /></label>
+                <button class="primary" type="submit"><i data-lucide="save"></i>Aplicar giro</button>
+              </form>
+            </section>
+            <section class="panel">
+              <h2>Bloqueo del giro</h2>
+              <div id="giro-lock-state" class="cash-state"></div>
+              <form id="giro-lock-form">
+                <input type="hidden" name="locked" value="true" />
+                <label>Tu contraseña de administrador<input name="password" type="password" autocomplete="current-password" required /></label>
+                <button class="danger" type="submit" id="giro-lock-button"><i data-lucide="lock"></i>Bloquear giro</button>
+              </form>
+              <p class="panel-note">Esta sección solo existe para el administrador del sistema. El dueño y el encargado no la ven ni pueden usarla.</p>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="profile-view">
+          <div class="profile-grid">
+            <section class="panel">
+              <h2>Mi perfil</h2>
+              <form id="profile-form">
+                <label>Nombre visible<input name="name" id="profile-name" required /></label>
+                <label>Tema
+                  <select name="theme" id="profile-theme">
+                    <option value="light">Modo claro</option>
+                    <option value="dark">Modo oscuro</option>
+                  </select>
+                </label>
+                <button class="primary" type="submit"><i data-lucide="save"></i>Guardar preferencias</button>
+              </form>
+            </section>
+            <section class="panel">
+              <h2>Cambiar contrasena</h2>
+              <form id="password-form">
+                <label>Contrasena actual<input name="current_password" type="password" autocomplete="current-password" required /></label>
+                <label>Nueva contrasena<input name="new_password" type="password" autocomplete="new-password" minlength="8" required /></label>
+                <label>Confirmar nueva contrasena<input name="confirm_password" type="password" autocomplete="new-password" minlength="8" required /></label>
+                <button class="primary" type="submit"><i data-lucide="key-round"></i>Actualizar contrasena</button>
+              </form>
+            </section>
+          </div>
+        </section>
+      </main>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="modal hidden" id="scanner-modal" role="dialog" aria-label="Escanear codigo de barras">
+      <div class="modal-card">
+        <video id="scanner-video" playsinline muted></video>
+        <p class="panel-note" id="scanner-status">Apunta al codigo de barras, a unos 15 cm.</p>
+        <button type="button" class="ghost-button" id="scanner-close"><i data-lucide="x"></i>Cerrar</button>
+      </div>
+    </div>
+    <script src="/js/ticket.js"></script>
+    <script type="module" src="/js/main.js"></script>
+  </body>
+</html>

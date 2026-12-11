@@ -1,0 +1,448 @@
+{
+  "settings": {
+    "business_name": "Abarrotes Demo",
+    "business_mode": "abarrotes",
+    "show_business_mode_selector": false
+  },
+  "users": [
+    {
+      "id": 1,
+      "name": "Dueno Demo",
+      "username": "dueno",
+      "password_hash": "pbkdf2:abarrotes-dueno-demo-salt:43f255a30a8c9621e6dca449062ea8cf15dd63ca9d11927853c1a5948fec8beb",
+      "role": "dueno",
+      "theme": "light",
+      "active": true,
+      "last_access": null,
+      "created_at": "2026-08-31T15:58:51.068Z"
+    },
+    {
+      "id": 2,
+      "name": "Empleado Demo",
+      "username": "empleado",
+      "password_hash": "pbkdf2:abarrotes-empleado-demo-salt:9817b779eeaad696be410433fe43682421da4282512b51f1de1298fe044f14c2",
+      "role": "empleado",
+      "theme": "light",
+      "active": true,
+      "last_access": null,
+      "created_at": "2026-08-31T15:58:51.068Z"
+    }
+  ],
+  "sessions": [],
+  "categories": [
+    {
+      "id": 1,
+      "name": "Bebidas",
+      "description": "Refrescos, agua y jugos",
+      "business_mode": "abarrotes",
+      "active": true,
+      "created_at": "2026-08-31T15:58:51.068Z",
+      "updated_at": "2026-08-31T15:58:51.068Z"
+    },
+    {
+      "id": 2,
+      "name": "Botanas",
+      "description": "Papas, frituras y snacks",
+      "business_mode": "abarrotes",
+      "active": true,
+      "created_at": "2026-08-31T15:58:51.068Z",
+      "updated_at": "2026-08-31T15:58:51.068Z"
+    },
+    {
+      "id": 3,
+      "name": "Abarrotes basicos",
+      "description": "Arroz, frijol, azucar, aceite y despensa",
+      "business_mode": "abarrotes",
+      "active": true,
+      "created_at": "2026-08-31T15:58:51.068Z",
+      "updated_at": "2026-08-31T15:58:51.068Z"
+    },
+    {
+      "id": 4,
+      "name": "Limpieza",
+      "description": "Jabon, cloro, detergentes y hogar",
+      "business_mode": "abarrotes",
+      "active": true,
+      "created_at": "2026-08-31T15:58:51.068Z",
+      "updated_at": "2026-08-31T15:58:51.068Z"
+    }
+  ],
+  "suppliers": [
+    {
+      "id": 1,
+      "name": "Proveedor general abarrotes",
+      "company": "Proveedor general abarrotes",
+      "contact": "Mostrador",
+      "phone": "",
+      "email": "",
+      "address": "",
+      "payment_terms": "Contado",
+      "lead_time_days": 1,
+      "notes": "Proveedor inicial para abarrotes",
+      "active": true,
+      "created_at": "2026-08-31T15:58:51.068Z",
+      "updated_at": "2026-08-31T15:58:51.068Z"
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "internal_code": "ABA-COCA-600",
+      "barcode": "7501055300075",
+      "name": "Refresco cola 600 ml",
+      "description": "Botella individual 600 ml",
+      "item_type": "producto",
+      "business_mode": "abarrotes",
+      "category_id": 1,
+      "supplier_id": 1,
+      "purchase_price": 10,
+      "sale_price": 18,
+      "stock_current": 48,
+      "stock_min": 12,
+      "stock_max": 240,
+      "reorder_point": 24,
+      "unit_measure": "pieza",
+      "tracks_inventory": true,
+      "equivalences": [
+        {
+          "unit": "caja",
+          "factor": 24
+        }
+      ],
+      "active": true,
+      "created_at": "2026-08-31T15:58:51.068Z",
+      "updated_at": "2026-08-31T15:58:51.068Z",
+      "created_by": "dueno",
+      "updated_by": "dueno",
+      "notes": "Producto inicial de abarrotes"
+    },
+    {
+      "id": 2,
+      "internal_code": "ABA-AGUA-1L",
+      "barcode": "7501000001018",
+      "name": "Agua natural 1 L",
+      "description": "Botella de agua natural",
+      "item_type": "producto",
+      "business_mode": "abarrotes",
+      "category_id": 1,
+      "supplier_id": 1,
+      "purchase_price": 6,
+      "sale_price": 12,
+      "stock_current": 60,
+      "stock_min": 12,
+      "stock_max": 180,
+      "reorder_point": 24,
+      "unit_measure": "pieza",
+      "tracks_inventory": true,
+      "equivalences": [
+        {
+          "unit": "caja",
+          "factor": 12
+        }
+      ],
+      "active": true,
+      "created_at": "2026-08-31T15:58:51.068Z",
+      "updated_at": "2026-08-31T15:58:51.068Z",
+      "created_by": "dueno",
+      "updated_by": "dueno",
+      "notes": "Producto inicial de abarrotes"
+    },
+    {
+      "id": 3,
+      "internal_code": "BOT-PAPAS-45G",
+      "barcode": "7501000001025",
+      "name": "Papas saladas 45 g",
+      "description": "Bolsa individual de botana",
+      "item_type": "producto",
+      "business_mode": "abarrotes",
+      "category_id": 2,
+      "supplier_id": 1,
+      "purchase_price": 9,
+      "sale_price": 16,
+      "stock_current": 36,
+      "stock_min": 10,
+      "stock_max": 120,
+      "reorder_point": 18,
+      "unit_measure": "pieza",
+      "tracks_inventory": true,
+      "equivalences": [
+        {
+          "unit": "caja",
+          "factor": 30
+        }
+      ],
+      "active": true,
+      "created_at": "2026-08-31T15:58:51.068Z",
+      "updated_at": "2026-08-31T15:58:51.068Z",
+      "created_by": "dueno",
+      "updated_by": "dueno",
+      "notes": "Producto inicial de abarrotes"
+    },
+    {
+      "id": 4,
+      "internal_code": "ABA-ARROZ-1KG",
+      "barcode": "7501000001032",
+      "name": "Arroz 1 kg",
+      "description": "Bolsa de arroz grano largo",
+      "item_type": "producto",
+      "business_mode": "abarrotes",
+      "category_id": 3,
+      "supplier_id": 1,
+      "purchase_price": 22,
+      "sale_price": 32,
+      "stock_current": 30,
+      "stock_min": 8,
+      "stock_max": 100,
+      "reorder_point": 15,
+      "unit_measure": "pieza",
+      "tracks_inventory": true,
+      "equivalences": [
+        {
+          "unit": "caja",
+          "factor": 10
+        }
+      ],
+      "active": true,
+      "created_at": "2026-08-31T15:58:51.068Z",
+      "updated_at": "2026-08-31T15:58:51.068Z",
+      "created_by": "dueno",
+      "updated_by": "dueno",
+      "notes": "Producto inicial de abarrotes"
+    },
+    {
+      "id": 5,
+      "internal_code": "ABA-AZUCAR-1KG",
+      "barcode": "7501000001049",
+      "name": "Azucar 1 kg",
+      "description": "Bolsa de azucar estandar",
+      "item_type": "producto",
+      "business_mode": "abarrotes",
+      "category_id": 3,
+      "supplier_id": 1,
+      "purchase_price": 24,
+      "sale_price": 34,
+      "stock_current": 28,
+      "stock_min": 8,
+      "stock_max": 100,
+      "reorder_point": 15,
+      "unit_measure": "pieza",
+      "tracks_inventory": true,
+      "equivalences": [
+        {
+          "unit": "caja",
+          "factor": 10
+        }
+      ],
+      "active": true,
+      "created_at": "2026-08-31T15:58:51.068Z",
+      "updated_at": "2026-08-31T15:58:51.068Z",
+      "created_by": "dueno",
+      "updated_by": "dueno",
+      "notes": "Producto inicial de abarrotes"
+    },
+    {
+      "id": 6,
+      "internal_code": "LIM-CLORO-1L",
+      "barcode": "7501000001056",
+      "name": "Cloro 1 L",
+      "description": "Botella de cloro para limpieza",
+      "item_type": "producto",
+      "business_mode": "abarrotes",
+      "category_id": 4,
+      "supplier_id": 1,
+      "purchase_price": 13,
+      "sale_price": 22,
+      "stock_current": 24,
+      "stock_min": 6,
+      "stock_max": 80,
+      "reorder_point": 12,
+      "unit_measure": "pieza",
+      "tracks_inventory": true,
+      "equivalences": [
+        {
+          "unit": "caja",
+          "factor": 12
+        }
+      ],
+      "active": true,
+      "created_at": "2026-08-31T15:58:51.068Z",
+      "updated_at": "2026-08-31T15:58:51.068Z",
+      "created_by": "dueno",
+      "updated_by": "dueno",
+      "notes": "Producto inicial de abarrotes"
+    },
+    {
+      "id": 7,
+      "internal_code": "LIM-JABON-ROPA",
+      "barcode": "7501000001063",
+      "name": "Jabon de ropa barra",
+      "description": "Barra individual de jabon",
+      "item_type": "producto",
+      "business_mode": "abarrotes",
+      "category_id": 4,
+      "supplier_id": 1,
+      "purchase_price": 8,
+      "sale_price": 15,
+      "stock_current": 40,
+      "stock_min": 10,
+      "stock_max": 120,
+      "reorder_point": 18,
+      "unit_measure": "pieza",
+      "tracks_inventory": true,
+      "equivalences": [
+        {
+          "unit": "paquete",
+          "factor": 12
+        }
+      ],
+      "active": true,
+      "created_at": "2026-08-31T15:58:51.068Z",
+      "updated_at": "2026-08-31T15:58:51.068Z",
+      "created_by": "dueno",
+      "updated_by": "dueno",
+      "notes": "Producto inicial de abarrotes"
+    }
+  ],
+  "inventory_movements": [
+    {
+      "id": 1,
+      "product_id": 1,
+      "type": "entrada",
+      "quantity": 48,
+      "previous_stock": 0,
+      "new_stock": 48,
+      "user": "dueno",
+      "reason": "Alta inicial",
+      "notes": "Registro de producto",
+      "created_at": "2026-08-31T15:58:51.068Z"
+    },
+    {
+      "id": 2,
+      "product_id": 2,
+      "type": "entrada",
+      "quantity": 60,
+      "previous_stock": 0,
+      "new_stock": 60,
+      "user": "dueno",
+      "reason": "Alta inicial",
+      "notes": "Registro de producto",
+      "created_at": "2026-08-31T15:58:51.068Z"
+    },
+    {
+      "id": 3,
+      "product_id": 3,
+      "type": "entrada",
+      "quantity": 36,
+      "previous_stock": 0,
+      "new_stock": 36,
+      "user": "dueno",
+      "reason": "Alta inicial",
+      "notes": "Registro de producto",
+      "created_at": "2026-08-31T15:58:51.068Z"
+    },
+    {
+      "id": 4,
+      "product_id": 4,
+      "type": "entrada",
+      "quantity": 30,
+      "previous_stock": 0,
+      "new_stock": 30,
+      "user": "dueno",
+      "reason": "Alta inicial",
+      "notes": "Registro de producto",
+      "created_at": "2026-08-31T15:58:51.068Z"
+    },
+    {
+      "id": 5,
+      "product_id": 5,
+      "type": "entrada",
+      "quantity": 28,
+      "previous_stock": 0,
+      "new_stock": 28,
+      "user": "dueno",
+      "reason": "Alta inicial",
+      "notes": "Registro de producto",
+      "created_at": "2026-08-31T15:58:51.068Z"
+    },
+    {
+      "id": 6,
+      "product_id": 6,
+      "type": "entrada",
+      "quantity": 24,
+      "previous_stock": 0,
+      "new_stock": 24,
+      "user": "dueno",
+      "reason": "Alta inicial",
+      "notes": "Registro de producto",
+      "created_at": "2026-08-31T15:58:51.068Z"
+    },
+    {
+      "id": 7,
+      "product_id": 7,
+      "type": "entrada",
+      "quantity": 40,
+      "previous_stock": 0,
+      "new_stock": 40,
+      "user": "dueno",
+      "reason": "Alta inicial",
+      "notes": "Registro de producto",
+      "created_at": "2026-08-31T15:58:51.068Z"
+    }
+  ],
+  "register_sessions": [],
+  "sales": [],
+  "sale_items": [],
+  "notifications": [],
+  "promotions": [
+    {
+      "id": 1,
+      "name": "Promo de abarrotes",
+      "description": "5% de descuento en compras desde $300.",
+      "type": "ticket_percent",
+      "percent": 5,
+      "min_total": 300,
+      "active": true,
+      "starts_at": null,
+      "ends_at": null,
+      "created_at": "2026-08-31T15:58:51.068Z",
+      "updated_at": "2026-08-31T15:58:51.068Z"
+    }
+  ],
+  "synced_operations": [],
+  "purchase_orders": [],
+  "purchase_order_items": [],
+  "purchase_receipts": [],
+  "purchase_receipt_items": [],
+  "stock_lots": [],
+  "lot_consumptions": [],
+  "physical_counts": [],
+  "physical_count_items": [],
+  "returns": [],
+  "return_items": [],
+  "activity_logs": [],
+  "counters": {
+    "users": 3,
+    "sessions": 1,
+    "categories": 5,
+    "suppliers": 2,
+    "products": 8,
+    "inventory_movements": 8,
+    "register_sessions": 1,
+    "sales": 1,
+    "sale_items": 1,
+    "notifications": 1,
+    "promotions": 2,
+    "synced_operations": 1,
+    "purchase_orders": 1,
+    "purchase_order_items": 1,
+    "purchase_receipts": 1,
+    "purchase_receipt_items": 1,
+    "stock_lots": 1,
+    "lot_consumptions": 1,
+    "physical_counts": 1,
+    "physical_count_items": 1,
+    "returns": 1,
+    "return_items": 1,
+    "activity_logs": 1
+  }
+}
