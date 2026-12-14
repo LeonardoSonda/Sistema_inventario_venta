@@ -5,14 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <title>Tienda</title>
+    <link rel="icon" type="image/png" href="/img/nodara-64.png" />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <section class="login-screen" id="login-screen">
       <form class="login-card" id="login-form">
-        <div class="login-mark">T</div>
-        <h1>Tienda</h1>
+        <img class="login-logo" src="/img/nodara.png" alt="Nodara" width="72" height="72" />
+        <h1 id="login-title">Tienda</h1>
         <p>Sistema de venta, caja e inventario</p>
+        <p class="brand-credit">por Nodara</p>
         <label>Usuario<input name="username" autocomplete="username" required /></label>
         <label>Contrasena<input name="password" type="password" autocomplete="current-password" required /></label>
         <button class="primary wide" type="submit"><i data-lucide="log-in"></i>Entrar</button>
@@ -34,7 +36,7 @@
     <section class="app-shell hidden" id="app-shell">
       <aside class="sidebar">
         <div class="brand">
-          <div class="mark" id="brand-mark">T</div>
+          <img class="mark-logo" src="/img/nodara.png" alt="" width="40" height="40" />
           <div>
             <strong id="brand-name">Tienda</strong>
             <span id="user-label">POS e inventario</span>
@@ -43,25 +45,30 @@
         <nav id="main-nav" aria-label="Secciones">
           <div class="nav-group">
             <span class="nav-title">Operacion</span>
-            <button class="nav-item active" data-view="pos" data-permission="pos"><i data-lucide="scan-barcode"></i>Venta</button>
-            <button class="nav-item" data-view="cash" data-permission="cash"><i data-lucide="badge-dollar-sign"></i>Caja</button>
-            <button class="nav-item" data-view="returns" data-permission="pos"><i data-lucide="rotate-ccw"></i>Devoluciones</button>
+            <button class="nav-item active" data-view="pos" data-module="pos" data-permission="pos"><i data-lucide="scan-barcode"></i>Venta</button>
+            <button class="nav-item" data-view="cash" data-module="pos" data-permission="cash"><i data-lucide="badge-dollar-sign"></i>Caja</button>
+            <button class="nav-item" data-view="customers" data-module="customers" data-permission="pos"><i data-lucide="wallet"></i>Clientes y fiado</button>
+            <button class="nav-item hidden" data-view="orders" data-permission="pos" data-module="orders"><i data-lucide="receipt"></i>Ventas</button>
+            <button class="nav-item hidden" data-view="production" data-permission="production" data-module="production"><i data-lucide="package-check"></i>Produccion</button>
+            <button class="nav-item" data-view="returns" data-module="returns" data-permission="pos"><i data-lucide="rotate-ccw"></i>Devoluciones</button>
           </div>
           <div class="nav-group">
             <span class="nav-title">Inventario</span>
-            <button class="nav-item" data-view="inventory" data-permission="inventory"><i data-lucide="boxes"></i>Inventario</button>
-            <button class="nav-item" data-view="purchases" data-permission="inventory"><i data-lucide="truck"></i>Compras</button>
-            <button class="nav-item" data-view="counts" data-permission="inventory"><i data-lucide="clipboard-list"></i>Conteo</button>
-            <button class="nav-item" data-view="power" data-permission="power"><i data-lucide="lightbulb"></i>Modo luz</button>
+            <button class="nav-item" data-view="inventory" data-module="inventory" data-permission="inventory"><i data-lucide="boxes"></i>Inventario</button>
+            <button class="nav-item" data-view="purchases" data-module="purchases" data-permission="inventory"><i data-lucide="truck"></i>Compras</button>
+            <button class="nav-item" data-view="import" data-module="import" data-permission="inventory"><i data-lucide="file-spreadsheet"></i>Importar Excel</button>
+            <button class="nav-item" data-view="counts" data-module="counts" data-permission="inventory"><i data-lucide="clipboard-list"></i>Conteo</button>
+            <button class="nav-item" data-view="power" data-module="pos" data-permission="power"><i data-lucide="lightbulb"></i>Modo luz</button>
           </div>
           <div class="nav-group">
             <span class="nav-title">Negocio</span>
-            <button class="nav-item" data-view="dashboard" data-permission="dashboard"><i data-lucide="layout-dashboard"></i>Dashboard</button>
+            <button class="nav-item" data-view="dashboard" data-module="dashboard" data-permission="dashboard"><i data-lucide="layout-dashboard"></i>Dashboard</button>
             <button class="nav-item hidden" data-view="users" data-permission="users"><i data-lucide="users"></i>Usuarios</button>
             <button class="nav-item hidden" data-view="system" data-permission="system"><i data-lucide="shield"></i>Sistema</button>
             <button class="nav-item" data-view="profile" data-permission="profile"><i data-lucide="user-cog"></i>Perfil</button>
           </div>
         </nav>
+        <div class="sidebar-credit"><img src="/img/nodara.png" alt="" width="16" height="16" /><span>Nodara</span></div>
         <button class="logout-button" id="logout-button"><i data-lucide="log-out"></i>Salir</button>
       </aside>
 
@@ -71,11 +78,11 @@
             <h1 id="view-title">Venta rapida</h1>
             <p id="view-subtitle">Escanea, cobra y el inventario se actualiza solo.</p>
           </div>
-          <div class="status-pill" id="register-status">Caja sin abrir</div>
-          <button class="status-pill sync-pill" id="sync-button" title="Subir operaciones automaticas pendientes"><i data-lucide="zap"></i><span id="sync-status">Pendientes: 0</span></button>
+          <div class="status-pill" id="register-status" data-module="pos">Caja sin abrir</div>
+          <button class="status-pill sync-pill" id="sync-button" data-module="pos" title="Subir operaciones automaticas pendientes"><i data-lucide="zap"></i><span id="sync-status">Pendientes: 0</span></button>
         </header>
 
-        <section class="view active" id="pos-view">
+        <section class="view active" id="pos-view" data-module="pos">
           <button class="cart-fab hidden" id="cart-fab" type="button"><i data-lucide="receipt"></i><span id="cart-fab-count">0 articulos</span><strong id="cart-fab-total">$0.00</strong></button>
           <div class="pos-layout">
             <section class="panel sale-panel">
@@ -102,9 +109,26 @@
               </div>
               <div id="promotion-message" class="inline-message"></div>
               <div class="payment-box">
-                <label class="field-label" for="cash-input">Efectivo recibido</label>
+                <label class="check"><input type="checkbox" id="credit-toggle" /> Vender a fiado</label>
+                <div id="credit-box" class="credit-box hidden">
+                  <label>Cliente<input id="credit-customer" list="credit-customers" autocomplete="off" placeholder="Escribe el nombre del cliente" /></label>
+                  <datalist id="credit-customers"></datalist>
+                  <p class="panel-note" id="credit-customer-info">Si es un cliente nuevo, solo escribe su nombre.</p>
+                  <div class="two-cols">
+                    <label>Telefono (cliente nuevo)<input id="credit-phone" inputmode="tel" maxlength="20" /></label>
+                    <label>Fecha prometida de pago<input id="credit-due" type="date" /></label>
+                  </div>
+                  <div id="credit-supervisor" class="hidden">
+                    <p class="panel-note">Pasa del limite: necesita autorizacion del dueno.</p>
+                    <div class="two-cols">
+                      <label>Usuario del dueno<input id="credit-sup-user" autocomplete="off" /></label>
+                      <label>Contraseña del dueno<input id="credit-sup-pass" type="password" autocomplete="off" /></label>
+                    </div>
+                  </div>
+                </div>
+                <label class="field-label" for="cash-input" id="cash-label">Efectivo recibido</label>
                 <input id="cash-input" type="number" min="0" step="0.01" placeholder="0.00" />
-                <div class="change-row"><span>Cambio</span><strong id="change">$0.00</strong></div>
+                <div class="change-row"><span id="change-label">Cambio</span><strong id="change">$0.00</strong></div>
                 <button class="primary wide" id="charge-button"><i data-lucide="receipt"></i>Cobrar</button>
               </div>
             </section>
@@ -197,6 +221,7 @@
                   <label class="check"><input type="checkbox" name="perishable" /> Este producto caduca</label>
                   <label id="initial-expiry-row">Caducidad de la existencia inicial<input name="expires_at" type="date" /></label>
                 </div>
+                <label id="shelf-row" class="hidden">Vida util en dias (para calcular la caducidad de lo que produces)<input name="shelf_life_days" type="number" min="1" max="3650" /></label>
                 <label class="check" id="decimal-row"><input type="checkbox" name="allow_decimal" /> Se vende fraccionado (granel por kilo o litro)</label>
                 <div id="materials-block" class="hidden">
                   <h3>Materiales que gasta cada unidad del servicio</h3>
@@ -437,7 +462,8 @@
           <div class="metrics secondary-metrics">
             <article><span>Venta semanal</span><strong id="metric-week">$0.00</strong><small id="metric-week-count">0 ventas</small></article>
             <article><span>Venta mensual</span><strong id="metric-month">$0.00</strong><small id="metric-month-count">0 ventas</small></article>
-            <article id="metric-services-card"><span>Servicios hoy</span><strong id="metric-services">$0.00</strong><small>Copias, impresiones y trabajos</small></article>
+            <article id="metric-receivables-card" data-permission="dashboard"><span>Fiado por cobrar</span><strong id="metric-receivables">$0.00</strong><small id="metric-receivables-note">Sin saldos</small></article>
+          <article id="metric-services-card"><span>Servicios hoy</span><strong id="metric-services">$0.00</strong><small>Copias, impresiones y trabajos</small></article>
             <article><span>Inventario urgente</span><strong id="metric-low">0</strong><small>Stock minimo o agotado</small></article>
           </div>
           <div class="dashboard-grid">
@@ -470,6 +496,12 @@
             <section class="panel">
               <h2>Stock de lento movimiento</h2>
               <div id="slow-moving" class="list"></div>
+            </section>
+            <section class="panel hidden" id="production-panel" data-module="production">
+              <h2>Produccion del mes</h2>
+              <div id="production-summary" class="list"></div>
+              <h3>Ultimas ordenes</h3>
+              <div id="production-last" class="list compact"></div>
             </section>
             <section class="panel" id="materials-panel">
               <h2>Consumo de materiales (30 dias)</h2>
@@ -519,12 +551,204 @@
               <div id="cash-state" class="cash-state">Sin caja abierta.</div>
             </section>
           </div>
+          <section class="panel cash-history-panel" id="withdraw-panel">
+            <h2>Salida de caja</h2>
+            <p class="panel-note">Para pagar a un proveedor o un gasto con dinero de la caja. Queda registrado con folio y baja el efectivo esperado.</p>
+            <form id="withdraw-form">
+              <div class="three-cols">
+                <label>Tipo<select name="kind" id="withdraw-kind"><option value="proveedor">Pago a proveedor</option><option value="gasto">Gasto del negocio</option><option value="otro">Otra salida</option></select></label>
+                <label id="withdraw-supplier-row">Proveedor<input name="supplier_name" list="withdraw-suppliers" maxlength="80" autocomplete="off" /></label>
+                <datalist id="withdraw-suppliers"></datalist>
+                <label>Monto<input name="amount" type="number" min="0.01" step="0.01" required /></label>
+              </div>
+              <div class="two-cols">
+                <label>Concepto<input name="concept" maxlength="200" placeholder="Pago de refrescos, bolsas, luz..." /></label>
+                <label>Folio de factura o nota<input name="reference" maxlength="60" /></label>
+              </div>
+              <div id="withdraw-supervisor" class="two-cols hidden">
+                <label>Usuario del dueno<input name="supervisor_username" autocomplete="off" /></label>
+                <label>Contraseña del dueno<input name="supervisor_password" type="password" autocomplete="off" /></label>
+              </div>
+              <button class="primary" type="submit"><i data-lucide="receipt"></i>Registrar salida e imprimir vale</button>
+            </form>
+            <p class="panel-note" id="withdraw-summary"></p>
+            <div id="withdraw-list" class="list"></div>
+          </section>
+          <section class="panel cash-history-panel hidden" id="rules-panel" data-permission="inventory">
+            <h2>Reglas de caja y fiado</h2>
+            <form id="rules-form" class="two-cols">
+              <label>Salida de caja sin autorizacion hasta ($)<input name="cash_withdraw_limit" type="number" min="0" step="1" /></label>
+              <label>Limite de fiado por defecto ($)<input name="default_credit_limit" type="number" min="0" step="1" /></label>
+              <button class="ghost-button" type="submit"><i data-lucide="save"></i>Guardar reglas</button>
+            </form>
+          </section>
           <section class="panel cash-history-panel">
             <h2>Cortes recientes</h2>
             <div id="register-history" class="list"></div>
           </section>
         </section>
 
+
+
+
+        <section class="view" id="orders-view">
+          <div class="inventory-layout">
+            <section class="panel">
+              <h2>Nueva venta</h2>
+              <form id="order-form">
+                <label>Cliente<input id="order-customer" list="order-customers" autocomplete="off" placeholder="Nombre del cliente (si es nuevo se registra)" required /></label>
+                <datalist id="order-customers"></datalist>
+                <p class="panel-note" id="order-customer-info"></p>
+                <div class="two-cols">
+                  <label>Condicion de pago<select id="order-terms"><option value="contado">Contado</option><option value="credito">Credito</option></select></label>
+                  <label id="order-days-row" class="hidden">Dias de credito<input id="order-days" type="number" min="1" max="365" value="30" /></label>
+                </div>
+                <label id="order-advance-row" class="hidden">Anticipo ($)<input id="order-advance" type="number" min="0" step="0.01" value="0" /></label>
+                <h3>Productos</h3>
+                <div class="two-cols">
+                  <label>Producto<select id="order-product"></select></label>
+                  <label>Cantidad<input id="order-qty" type="number" min="0.001" step="0.001" value="1" /></label>
+                </div>
+                <div class="two-cols">
+                  <label>Unidad<select id="order-unit"></select></label>
+                  <button type="button" class="ghost-button" id="order-add"><i data-lucide="plus"></i>Agregar a la venta</button>
+                </div>
+                <div id="order-lines" class="list"></div>
+                <div class="totals"><div class="total"><span>Total</span><strong id="order-total">$0.00</strong></div></div>
+                <div id="order-supervisor" class="two-cols hidden">
+                  <label>Usuario del dueno<input id="order-sup-user" autocomplete="off" /></label>
+                  <label>Contrase&#241;a del dueno<input id="order-sup-pass" type="password" autocomplete="off" /></label>
+                </div>
+                <button class="primary" type="submit"><i data-lucide="receipt"></i>Registrar venta</button>
+              </form>
+            </section>
+            <section class="panel">
+              <h2>Ventas recientes</h2>
+              <div id="orders-list" class="list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="production-view">
+          <div class="inventory-layout">
+            <section class="panel">
+              <h2>Nueva orden de produccion</h2>
+              <form id="production-form">
+                <label>Formula<select id="production-formula"></select></label>
+                <div class="two-cols">
+                  <label>Cantidad a producir <span id="production-unit"></span><input id="production-qty" type="number" min="0.001" step="0.001" value="100" /></label>
+                  <label>Cantidad real producida (opcional)<input id="production-actual" type="number" min="0" step="0.001" placeholder="Igual a la planeada" /></label>
+                </div>
+                <div class="table-wrap">
+                  <table class="control-table">
+                    <thead><tr><th>Ingrediente</th><th>Requerido</th><th>Disponible</th><th></th></tr></thead>
+                    <tbody id="production-lines"></tbody>
+                  </table>
+                </div>
+                <div class="two-cols">
+                  <label>Lote (automatico si lo dejas vacio)<input id="production-lot" maxlength="40" /></label>
+                  <label>Caducidad<input id="production-expiry" type="date" /></label>
+                </div>
+                <label>Notas<input id="production-notes" maxlength="300" /></label>
+                <p class="panel-note" id="production-status"></p>
+                <button class="primary" type="submit" id="production-submit"><i data-lucide="package-check"></i>Registrar produccion</button>
+              </form>
+            </section>
+            <div class="stack">
+              <section class="panel">
+                <h2>Ordenes recientes</h2>
+                <div id="production-orders" class="list"></div>
+              </section>
+              <section class="panel hidden" data-permission="inventory">
+                <div class="panel-head"><h2>Formulas</h2><button class="ghost-button mini" id="new-formula" type="button">Nueva</button></div>
+                <div id="formulas-list" class="list"></div>
+                <form id="formula-form" class="hidden">
+                  <input type="hidden" name="id" />
+                  <label>Nombre<input name="name" maxlength="80" required /></label>
+                  <div class="two-cols">
+                    <label>Producto terminado<select name="product_id" id="formula-product"></select></label>
+                    <label>Cantidad base<input name="base_quantity" type="number" min="0.001" step="0.001" value="100" required /></label>
+                  </div>
+                  <h3>Ingredientes (para la cantidad base)</h3>
+                  <div id="formula-lines"></div>
+                  <button type="button" class="ghost-button" id="add-formula-line"><i data-lucide="plus"></i>Agregar ingrediente</button>
+                  <label>Notas<input name="notes" maxlength="500" /></label>
+                  <div class="form-actions">
+                    <button type="button" class="ghost-button" id="cancel-formula">Cancelar</button>
+                    <button type="submit" class="primary">Guardar formula</button>
+                  </div>
+                </form>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="customers-view">
+          <div class="toolbar">
+            <input id="customer-search" placeholder="Buscar cliente por nombre o telefono" />
+            <label class="check"><input type="checkbox" id="customer-debt-only" checked /> Solo con saldo</label>
+          </div>
+          <div class="metrics">
+            <article><span>Por cobrar</span><strong id="customers-total">$0.00</strong><small id="customers-count">0 clientes</small></article>
+            <article><span>Vencidos</span><strong id="customers-overdue">0</strong><small>Pasaron su fecha de pago</small></article>
+          </div>
+          <div class="inventory-layout">
+            <section class="panel">
+              <h2>Clientes</h2>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Cliente</th><th>Debe</th><th>Pago prometido</th><th></th></tr></thead>
+                  <tbody id="customers-table"></tbody>
+                </table>
+              </div>
+            </section>
+            <div class="stack">
+              <section class="panel hidden" id="customer-detail"></section>
+              <section class="panel hidden" data-permission="inventory">
+                <h2>Limite de credito general</h2>
+                <form id="credit-rules-form">
+                  <label>Limite por defecto de cada cliente ($)<input name="default_credit_limit" type="number" min="0" step="1" /></label>
+                  <button class="ghost-button" type="submit"><i data-lucide="save"></i>Guardar</button>
+                </form>
+              </section>
+              <section class="panel">
+                <h2>Nuevo cliente</h2>
+                <form id="customer-form">
+                  <label>Nombre<input name="name" maxlength="80" required /></label>
+                  <div class="two-cols">
+                    <label>Telefono<input name="phone" inputmode="tel" maxlength="20" /></label>
+                    <label class="hidden" data-permission="inventory">Limite de fiado ($)<input name="credit_limit" type="number" min="0" step="1" placeholder="Usar el general" /></label>
+                  </div>
+                  <button class="primary" type="submit"><i data-lucide="plus"></i>Registrar cliente</button>
+                </form>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="import-view">
+          <div class="dashboard-grid">
+            <section class="panel">
+              <h2>1. Descarga la plantilla</h2>
+              <p class="panel-note">Trae las listas desplegables de tu giro y filas de ejemplo (se ignoran). Llenala con lo que ya tienes en tu libreta o Excel.</p>
+              <button class="ghost-button wide" id="template-button" type="button"><i data-lucide="download"></i>Descargar plantilla de Excel</button>
+              <h2 class="spaced">2. Sube tu archivo</h2>
+              <input type="file" id="import-file" accept=".xlsx" />
+              <button class="primary wide" id="import-validate" type="button"><i data-lucide="clipboard-check"></i>Revisar archivo (no guarda nada)</button>
+              <p class="panel-note" id="import-status"></p>
+            </section>
+            <section class="panel">
+              <h2>Que debe tener el Excel</h2>
+              <div class="list compact">
+                <div class="list-row"><strong>Productos</strong><span>Obligatoria: nombre y precio de venta. Lo demas es opcional.</span></div>
+                <div class="list-row"><strong>Control</strong><span>Escribe tus totales antes de subir; el sistema los compara al final.</span></div>
+                <div class="list-row"><strong>Clientes</strong><span>Tu libreta de fiados: nombre, telefono y cuanto debe.</span></div>
+                <div class="list-row"><strong>Otras hojas</strong><span>Equivalencias, materiales, proveedores, categorias y lotes.</span></div>
+              </div>
+            </section>
+            <section class="panel wide-panel hidden" id="import-report"></section>
+          </div>
+        </section>
 
         <section class="view" id="users-view">
           <div class="dashboard-grid">
@@ -570,6 +794,14 @@
                 <label class="check"><input type="checkbox" name="lock" checked /> Bloquear el giro después de aplicar</label>
                 <label>Tu contraseña de administrador<input name="password" type="password" autocomplete="current-password" required /></label>
                 <button class="primary" type="submit"><i data-lucide="save"></i>Aplicar giro</button>
+              </form>
+            </section>
+            <section class="panel">
+              <h2>Nombre del negocio</h2>
+              <p class="panel-note">Es el nombre que se ve arriba a la izquierda y en los tickets.</p>
+              <form id="business-name-form">
+                <label>Nombre<input name="business_name" maxlength="80" required /></label>
+                <button class="primary" type="submit"><i data-lucide="save"></i>Guardar nombre</button>
               </form>
             </section>
             <section class="panel">

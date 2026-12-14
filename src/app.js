@@ -17,6 +17,11 @@ import registerOperations from './routes/operations.js';
 import registerLots from './routes/lots.js';
 import registerAdmin from './routes/admin.js';
 import registerCatalog from './routes/catalog.js';
+import registerCustomers from './routes/customers.js';
+import registerCashflow from './routes/cashflow.js';
+import registerImporter from './routes/importer.js';
+import registerProduction from './routes/production.js';
+import registerOrders from './routes/orders.js';
 
 export function createApp() {
   const app = express();
@@ -42,6 +47,11 @@ export function createApp() {
   registerLots(app);
   registerAdmin(app);
   registerCatalog(app);
+  registerCustomers(app);
+  registerCashflow(app);
+  registerImporter(app);
+  registerProduction(app);
+  registerOrders(app);
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));
 

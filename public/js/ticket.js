@@ -36,21 +36,71 @@ function ticketText(saleResponse, config, money) {
     `TOTAL: ${money(sale.total)}`,
     `Recibido: ${money(sale.amount_received)}`,
     `Cambio: ${money(sale.change_due)}`,
+    sale.credit_amount > 0 ? `A FIADO: ${money(sale.credit_amount)}` : null,
+    sale.customer_name ? `Cliente: ${sale.customer_name}` : null,
+    sale.credit_amount > 0 && sale.customer_balance != null ? `Saldo total del cliente: ${money(sale.customer_balance)}` : null,
+    sale.promised_date ? `Pago prometido: ${sale.promised_date}` : null,
+    sale.credit_amount > 0 ? '\nFirma de conformidad:\n\n______________________' : null,
     '------------------------------',
     '',
     config.footer
   ].filter((line) => line !== null).join('\n');
 }
 
-window.printSaleTicket = function printSaleTicket(saleResponse, options = {}) {
-  const money = options.money || ((value) => `$${Number(value || 0).toFixed(2)}`);
-  const config = { ...TICKET_DEFAULTS, ...options };
+function openPrint(content) {
   const popup = window.open('', 'ticket', 'width=360,height=620');
   if (!popup) return;
   const pre = popup.document.createElement('pre');
   pre.style.cssText = 'font-family:monospace;font-size:13px;line-height:1.35;white-space:pre-wrap';
-  pre.textContent = ticketText(saleResponse, config, money);
+  pre.textContent = content;
   popup.document.body.appendChild(pre);
   popup.focus();
   popup.print();
+}
+
+window.printSaleTicket = function printSaleTicket(saleResponse, options = {}) {
+  const money = options.money || ((value) => `$${Number(value || 0).toFixed(2)}`);
+  openPrint(ticketText(saleResponse, { ...TICKET_DEFAULTS, ...options }, money));
+};
+
+const KIND_LABELS = { proveedor: 'Pago a proveedor', gasto: 'Gasto del negocio', otro: 'Otra salida' };
+
+window.printCashVoucher = function printCashVoucher(movement, options = {}) {
+  const money = options.money || ((value) => `$${Number(value || 0).toFixed(2)}`);
+  openPrint([
+    String(options.businessName || TICKET_DEFAULTS.businessName).toUpperCase(),
+    'VALE DE SALIDA DE CAJA',
+    '------------------------------',
+    `Folio: ${movement.folio}`,
+    `Fecha: ${new Date(movement.created_at).toLocaleString('es-MX')}`,
+    `Tipo: ${KIND_LABELS[movement.kind] || movement.kind}`,
+    movement.supplier_name ? `Proveedor: ${movement.supplier_name}` : null,
+    `Concepto: ${movement.concept}`,
+    movement.reference ? `Factura/nota: ${movement.reference}` : null,
+    `MONTO: ${money(movement.amount)}`,
+    `Entrego: ${movement.user}`,
+    movement.authorized_by ? `Autorizo: ${movement.authorized_by}` : null,
+    '------------------------------',
+    '',
+    'Recibio: ______________________',
+    '',
+    'Firma: ________________________'
+  ].filter((line) => line !== null).join('\n'));
+};
+
+window.printPaymentReceipt = function printPaymentReceipt(payment, options = {}) {
+  const money = options.money || ((value) => `$${Number(value || 0).toFixed(2)}`);
+  openPrint([
+    String(options.businessName || TICKET_DEFAULTS.businessName).toUpperCase(),
+    'RECIBO DE ABONO',
+    '------------------------------',
+    `Fecha: ${new Date(payment.created_at).toLocaleString('es-MX')}`,
+    `Cliente: ${options.customerName}`,
+    `ABONO: ${money(payment.amount)}`,
+    `Saldo pendiente: ${money(options.balance)}`,
+    `Recibio: ${payment.user}`,
+    '------------------------------',
+    '',
+    'Gracias por su pago.'
+  ].join('\n'));
 };

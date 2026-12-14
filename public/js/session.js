@@ -2,6 +2,10 @@ import { html, setHtml, $, money } from './util.js';
 import { renderIcons } from './icons.js';
 import { loadSystem, loadUsers } from './admin.js';
 import { loadRegisterHistory } from './cash.js';
+import { fillCreditRules, loadCustomers } from './customers.js';
+import { loadOrders } from './orders.js';
+import { loadProduction } from './production.js';
+import { fillRulesForm, loadWithdrawals } from './cashflow.js';
 import { ROLE_LABELS, api, can, state, toast } from './core.js';
 import { loadDashboard } from './dashboard.js';
 import { applyGiro, loadMovements, loadProducts, loadPromotions } from './inventory.js';
@@ -34,24 +38,35 @@ export function showApp() {
   $('#app-shell').classList.remove('hidden');
 }
 
+export function applyBrand() {
+  const name = state.settings.business_name || 'Tienda';
+  $('#brand-name').textContent = name;
+  $('#login-title').textContent = name;
+  document.title = name;
+}
+
 export function applyPermissions() {
   const roleLabel = ROLE_LABELS[state.user.role] || state.user.role;
   $('#user-label').textContent = state.user.name === roleLabel ? roleLabel : `${state.user.name} · ${roleLabel}`;
-  $('#brand-name').textContent = state.settings.business_name;
-  document.title = state.settings.business_name;
+  applyBrand();
+  $('#user-label').title = state.settings.giro_label || '';
   $('#expiring-panel').classList.toggle('hidden', state.settings.giro_features?.expiry === false);
   $('#metric-services-card').classList.toggle('hidden', state.settings.giro_features?.services === false);
   $('#return-supervisor').classList.toggle('hidden', can('inventory'));
   applyTheme(state.user.theme);
   $('#profile-name').value = state.user.name;
   $('#profile-theme').value = state.user.theme || 'light';
+  const modules = state.settings.giro_modules || {};
+  document.querySelectorAll('[data-module]').forEach((el) => {
+    el.classList.toggle('hidden', modules[el.dataset.module] === false);
+  });
   document.querySelectorAll('[data-permission]').forEach((el) => {
-    el.classList.toggle('hidden', !can(el.dataset.permission));
+    const moduleOff = el.dataset.module && modules[el.dataset.module] === false;
+    el.classList.toggle('hidden', moduleOff || !can(el.dataset.permission));
   });
   document.querySelectorAll('.nav-group').forEach((group) => {
     group.classList.toggle('hidden', ![...group.querySelectorAll('.nav-item')].some((item) => !item.classList.contains('hidden')));
   });
-  $('#brand-mark').textContent = (state.settings.business_name || 'T').trim().charAt(0).toUpperCase();
   document.documentElement.dataset.giro = state.settings.business_mode || '';
 }
 
@@ -71,6 +86,10 @@ export function setView(view) {
     counts: ['Conteo fisico', 'Compara sistema contra existencia real y ajusta con historial.'],
     power: ['Modo luz', 'Captura lo anotado en libreta cuando no hubo luz o sistema.'],
     profile: ['Perfil', 'Preferencias de usuario, tema y contrasena.'],
+    customers: ['Clientes y fiado', 'Quien debe, cuanto y para cuando prometio pagar.'],
+    orders: ['Ventas', 'Notas de venta de contado o a credito, sin caja.'],
+    production: ['Produccion', 'Convierte materia prima en producto terminado con su lote y costo real.'],
+    import: ['Importar inventario', 'Carga tus productos y clientes desde un Excel.'],
     users: ['Usuarios', 'Crea y administra a tu equipo.'],
     system: ['Sistema', 'Giro del negocio y configuracion reservada al administrador.']
   };
@@ -82,6 +101,10 @@ export function setView(view) {
   if (view === 'purchases') loadPurchases();
   if (view === 'returns') loadReturns();
   if (view === 'counts') loadCounts();
+  if (view === 'customers') { fillCreditRules(); loadCustomers().catch((error) => toast(error.message)); }
+  if (view === 'orders') loadOrders().catch((error) => toast(error.message));
+  if (view === 'production') loadProduction().catch((error) => toast(error.message));
+  if (view === 'cash') { fillRulesForm(); loadWithdrawals().catch((error) => toast(error.message)); }
   if (view === 'users') loadUsers();
   if (view === 'system') loadSystem();
   if (view === 'pos') $('#scan-input').focus();
@@ -100,6 +123,9 @@ export function updateRegisterUi() {
       Cajero: ${state.register.user}<br>
       Efectivo inicial: ${money(state.register.opening_cash)}<br>
       Ventas registradas: ${money(state.register.sales_total)}<br>
+      ${Number(state.register.credit_sales_total) ? html`Vendido a fiado: ${money(state.register.credit_sales_total)}<br>` : ''}
+      ${Number(state.register.credit_payments_total) ? html`Abonos recibidos: ${money(state.register.credit_payments_total)}<br>` : ''}
+      ${Number(state.register.withdrawals_total) ? html`Salidas de caja: ${money(state.register.withdrawals_total)}<br>` : ''}
       Efectivo esperado: ${money(expected)}
     `);
   } else {
@@ -134,7 +160,8 @@ export async function bootstrap() {
   await loadProducts();
   await loadPromotions();
   renderIcons();
-  setView(can('pos') ? 'pos' : 'dashboard');
+  const first = [...document.querySelectorAll('.nav-item:not(.hidden)')][0]?.dataset.view;
+  setView(first || 'profile');
 }
 
 export async function refreshBootstrapParts() {

@@ -42,7 +42,7 @@ export const CATALOG_CACHE_HOURS = 24;
 export const ROLES = ['superadmin', 'dueno', 'empleado'];
 
 export const permissionsByRole = {
-  superadmin: ['pos', 'inventory', 'cash', 'dashboard', 'users', 'profile', 'power', 'system'],
-  dueno: ['pos', 'inventory', 'cash', 'dashboard', 'users', 'profile', 'power'],
-  empleado: ['pos', 'cash', 'profile', 'power']
+  superadmin: ['pos', 'inventory', 'cash', 'dashboard', 'users', 'profile', 'power', 'system', 'production'],
+  dueno: ['pos', 'inventory', 'cash', 'dashboard', 'users', 'profile', 'power', 'production'],
+  empleado: ['pos', 'cash', 'profile', 'power', 'production']
 };

@@ -1,7 +1,7 @@
 import { permissionsByRole, SESSION_COOKIE, COOKIE_SECURE, SESSION_ABSOLUTE_HOURS } from './config.js';
 import { loadData, saveData, DataStoreError } from './store.js';
 import { findSession, parseCookies, sanitizeValue } from './security.js';
-import { profileForClient } from './giros.js';
+import { giroProfile, profileForClient } from './giros.js';
 
 export function publicUser(user) {
   if (!user) return null;
@@ -20,6 +20,8 @@ export function publicSettings(settings) {
   return {
     business_name: settings.business_name,
     business_mode: settings.business_mode,
+    default_credit_limit: settings.default_credit_limit,
+    cash_withdraw_limit: settings.cash_withdraw_limit,
     ...profileForClient(settings.business_mode)
   };
 }
@@ -109,6 +111,13 @@ export function requireAuth(req, res, next) {
   req.user = auth.user;
   req.session = auth.session;
   next();
+}
+
+export function requireModule(name) {
+  return (req, res, next) => {
+    if (!giroProfile(req.data.settings.business_mode).modules[name]) return res.status(404).json({ error: 'Esta funcion no esta disponible en este giro', code: 'MODULE_OFF' });
+    next();
+  };
 }
 
 export function requirePermission(permission) {

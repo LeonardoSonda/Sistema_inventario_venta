@@ -82,6 +82,7 @@ export function productFormData() {
     brand: form.get('brand').trim(),
     attributes: Object.fromEntries((state.settings.giro_fields || []).map((field) => [field.key, form.get(`attr_${field.key}`) || ''])),
     perishable: form.get('perishable') === 'on',
+    shelf_life_days: form.get('shelf_life_days') ? Number(form.get('shelf_life_days')) : null,
     allow_decimal: form.get('allow_decimal') === 'on',
     expires_at: form.get('expires_at') || undefined,
     materials: itemType === 'servicio' ? state.materials : [],
@@ -111,6 +112,7 @@ export function fillProductForm(product) {
   form.elements.brand.value = product.brand || '';
   for (const field of state.settings.giro_fields || []) form.elements[`attr_${field.key}`].value = product.attributes?.[field.key] || '';
   form.elements.perishable.checked = product.perishable === true;
+  form.elements.shelf_life_days.value = product.shelf_life_days ?? '';
   form.elements.allow_decimal.checked = product.allow_decimal === true;
   form.elements.expires_at.value = '';
   state.materials = (product.materials || []).map((row) => ({ ...row }));
@@ -157,6 +159,7 @@ export function syncProductFormMode() {
   $('.stock-fields').classList.toggle('hidden', isService);
   $('#perishable-row').classList.toggle('hidden', isService || !features.expiry);
   $('#decimal-row').classList.toggle('hidden', isService);
+  $('#shelf-row').classList.toggle('hidden', isService || !features.production);
   $('#initial-expiry-row').classList.toggle('hidden', Boolean(form.elements.id.value));
   renderMaterials();
 }

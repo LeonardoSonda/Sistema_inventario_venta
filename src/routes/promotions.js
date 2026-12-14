@@ -1,14 +1,14 @@
 import { promotionView } from '../domain.js';
 import { nextId, saveData } from '../store.js';
-import { requireAuth, requirePermission } from '../middleware.js';
+import { requireAuth, requirePermission, requireModule } from '../middleware.js';
 import { now } from '../security.js';
 
 export default function register(app) {
-  app.get('/api/promotions', requireAuth, requirePermission('inventory'), (req, res) => {
+  app.get('/api/promotions', requireAuth, requireModule('pos'), requirePermission('inventory'), (req, res) => {
     res.json(req.data.promotions.slice().sort((a, b) => b.id - a.id).map(promotionView));
   });
 
-  app.post('/api/promotions', requireAuth, requirePermission('inventory'), (req, res) => {
+  app.post('/api/promotions', requireAuth, requireModule('pos'), requirePermission('inventory'), (req, res) => {
     const data = req.data;
     const name = String(req.body.name || '').trim();
     const percent = Number(req.body.percent || 0);
@@ -35,7 +35,7 @@ export default function register(app) {
     res.status(201).json(promotionView(promotion));
   });
 
-  app.patch('/api/promotions/:id', requireAuth, requirePermission('inventory'), (req, res) => {
+  app.patch('/api/promotions/:id', requireAuth, requireModule('pos'), requirePermission('inventory'), (req, res) => {
     const data = req.data;
     const promotion = data.promotions.find((item) => item.id === Number(req.params.id));
     if (!promotion) return res.status(404).json({ error: 'Promocion no encontrada' });

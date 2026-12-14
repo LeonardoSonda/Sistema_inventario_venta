@@ -11,6 +11,8 @@ export async function loadDashboard() {
   $('#metric-profit').textContent = money(data.profit);
   $('#metric-cashflow').textContent = `Costos estimados: ${money(data.cashFlow.estimatedCosts)}`;
   $('#metric-clients').textContent = data.sales.count;
+  $('#metric-receivables').textContent = money(data.receivables?.total || 0);
+  $('#metric-receivables-note').textContent = data.receivables?.customers ? `${data.receivables.customers} clientes${data.receivables.overdue ? ` · ${data.receivables.overdue} vencidos` : ''}` : 'Sin saldos';
   $('#metric-ticket').textContent = money(data.ticketAverage);
   $('#metric-week').textContent = money(data.week.total);
   $('#metric-week-count').textContent = `${data.week.count} ventas`;
@@ -37,6 +39,11 @@ export async function loadDashboard() {
     `${x.detail} · ${new Date(x.created_at).toLocaleString('es-MX')}`
   ]));
   setHtml($('#materials-usage'), listRows(data.materialsUsage || [], (x) => [x.name, `${x.used} ${x.unit} en 30 dias · ${x.per_day} por dia · alcanza ${x.days_left ?? '-'} dias`]));
+  const production = data.production;
+  if (production) {
+    setHtml($('#production-summary'), listRows(production.by_product, (row) => [row.name, `${row.quantity} ${row.unit} · costo ${money(row.cost)}`]));
+    setHtml($('#production-last'), listRows(production.last, (row) => [`${row.folio} · ${row.product_name}`, `${row.actual_quantity} ${row.unit} · lote ${row.lot_number} · ${money(row.unit_cost)}/${row.unit}`]));
+  }
   loadBackups();
 }
 

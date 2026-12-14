@@ -22,6 +22,10 @@
 | Catalogo en linea / SSRF | Solo el servidor consulta; dominios fijos por HTTPS; las imagenes se aceptan solo de hosts permitidos, con tope de tamano |
 | Fotos subidas | Validacion por contenido, sin SVG, 200 KB, almacenadas fuera de la carpeta publica |
 
+| Autorizaciones del dueno adivinables | Limite de intentos para devoluciones, fiado sobre limite y salidas grandes de caja |
+| Excel malicioso (archivo bomba, XML raro) | Lector propio con tope de entradas, de tamano descomprimido y de filas; solo lee texto, nunca ejecuta nada; 6 MB maximo |
+| Importar encima de cambios de otra caja | Se valida contra la base actual al importar y se respalda antes |
+
 ## Pendiente / limites conocidos
 - **HTTPS:** si el sistema sale a internet, ponlo detras de HTTPS (Caddy o Nginx) y activa `COOKIE_SECURE=1` y `TRUST_PROXY=1`.
 - El limite de intentos vive en memoria: se reinicia si se reinicia el servidor.

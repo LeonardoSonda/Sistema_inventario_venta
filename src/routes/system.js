@@ -30,11 +30,21 @@ export default function register(app) {
     let added = { addedCategories: 0, addedProducts: 0 };
     if (req.body.load_starter_catalog === true) {
       added = loadGiroCatalog(data, mode, { withProducts: req.body.with_products !== false, username: req.user.username });
+      Object.assign(data.settings, giroProfile(mode).default_settings || {});
     }
     if (req.body.lock === true) data.settings.giro_locked = true;
     logActivity(data, req.user.username, 'giro_cambiado', `Giro ${previous} -> ${mode}`, { previous, mode, ...added });
     saveData(data);
     res.json({ settings: { ...publicSettings(data.settings), giro_locked: data.settings.giro_locked }, ...added });
+  });
+
+  app.post('/api/system/business-name', ...guard, (req, res) => {
+    const name = String(req.body.business_name || '').trim().slice(0, 80);
+    if (name.length < 2) return res.status(400).json({ error: 'El nombre del negocio debe tener al menos 2 caracteres' });
+    req.data.settings.business_name = name;
+    logActivity(req.data, req.user.username, 'nombre_negocio', `Cambio el nombre del negocio a ${name}`, {});
+    saveData(req.data);
+    res.json({ settings: { ...publicSettings(req.data.settings), giro_locked: req.data.settings.giro_locked } });
   });
 
   app.post('/api/system/giro-lock', ...guard, (req, res) => {

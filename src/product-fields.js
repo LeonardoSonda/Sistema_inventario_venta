@@ -44,7 +44,10 @@ export function buildExtras(data, body, itemType, previous = null) {
   const materials = isService && (profile.features.materials || previous?.materials?.length)
     ? (body.materials !== undefined ? cleanMaterials(data, body.materials, previous?.id ?? null) : previous?.materials || [])
     : [];
+  const shelfLife = Number(body.shelf_life_days);
+  const shelfLifeDays = isService || body.shelf_life_days === undefined ? previous?.shelf_life_days ?? null : (Number.isInteger(shelfLife) && shelfLife > 0 && shelfLife <= 3650 ? shelfLife : null);
   return {
+    shelf_life_days: shelfLifeDays,
     brand,
     attributes: cleanAttributes(profile, body.attributes, previous?.attributes),
     perishable,

@@ -1,0 +1,13 @@
+# Reemplaza tienda.tudominio.com por tu dominio real antes de usarlo.
+tienda.tudominio.com {
+	encode gzip
+	reverse_proxy 127.0.0.1:5173
+	header {
+		Strict-Transport-Security "max-age=15552000"
+		-Server
+	}
+	log {
+		output file /var/log/caddy/tienda.log
+		format json
+	}
+}

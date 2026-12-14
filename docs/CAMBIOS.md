@@ -1,3 +1,53 @@
+# Cambios v17 (marca Nodara y nombre del negocio)
+
+## Nuevo
+- **Logo de Nodara** en la pantalla de acceso, en la barra lateral y como icono de la pestana del navegador, con la firma discreta "por Nodara" / "Nodara" al pie del menu. El fondo del logo es transparente, asi que se ve bien en tema claro y oscuro.
+- **Nombre del negocio editable** en Sistema, sin tocar el giro (`Sistema > Nombre del negocio`). Cambia al instante arriba a la izquierda, en el titulo de la pestana y en los tickets.
+- Al **cambiar de giro**, el nombre por defecto se sugiere solo (Industria Demo, Papeleria Demo...), salvo que ya tengas un nombre propio escrito: antes se quedaba con el nombre del giro anterior.
+
+## Verificacion
+- 101 pruebas automaticas con SQLite y recorrido en navegador comprobando que el encargado solo ve Clientes, Ventas, Produccion, Devoluciones y Perfil.
+
+---
+
+# Cambios v16 (giro Industrial con produccion)
+
+## Nuevo
+- **Giro Industrial**: inventario con lotes, produccion, ventas por remision, clientes a credito, devoluciones, compras, conteo e importacion. Sin caja ni venta de mostrador.
+- **Modulos por giro**: cada giro declara que pantallas existen. Las que no, no aparecen en el menu y el servidor las rechaza (404 `MODULE_OFF`).
+- **Formulas** con cantidad base que se escala sola, ingredientes alternativos a elegir al producir, y validacion completa.
+- **Ordenes de produccion**: descuentan materia prima por caducidad mas cercana, generan lote y caducidad del producto terminado y calculan su costo real; admiten rendimiento distinto al planeado.
+- **Ventas por remision** (`R-00001`): contado o credito con dias de plazo, sin caja y sin promociones.
+- Producto nuevo: **vida util en dias**, tambien en la plantilla de Excel (`vida_util_dias`).
+- Dashboard: produccion del mes por producto y ultimas ordenes.
+- Carpeta `deploy/` con todo para publicar en un servidor (guia, servicio, HTTPS y respaldos).
+
+## Verificacion
+- 97 pruebas automaticas con SQLite (12 nuevas de produccion y remisiones) y recorrido en navegador del giro completo.
+
+---
+
+# Cambios v15 (Fase 5b: Excel, fiado y salidas de caja)
+
+## Nuevo
+- **Importar Excel**: plantilla por giro con listas desplegables, validacion fila por fila antes de guardar, vista previa, verificacion contra la hoja Control, respaldo automatico y reporte descargable. Detalle en `docs/PLANTILLA-EXCEL.md`.
+- **Fiado**: ventas a credito con cliente, limite, fecha prometida, abonos (a la deuda mas vieja primero), recordatorio por WhatsApp, devoluciones que bajan la deuda y condonacion. Tu libreta se puede cargar desde la hoja Clientes. Detalle en `docs/FIADO-Y-CAJA.md`.
+- **Salida de caja**: pago a proveedores y gastos con folio, vale imprimible, limite y autorizacion del dueno, cancelacion solo por el dueno.
+- Dashboard: "Fiado por cobrar". Caja: reglas de limites (solo dueno).
+- El lector y escritor de `.xlsx` es propio (sin librerias nuevas) y limita tamano para evitar archivos bomba.
+
+## Seguridad
+- Las autorizaciones del dueno (devolver, fiado sobre limite, salidas grandes) comparten un mismo control con limite de intentos; antes la devolucion no lo tenia.
+- El importador se valida otra vez contra la base actual al importar y respalda antes.
+
+## Corregido
+- Un codigo repetido en el Excel ya no "roba" las equivalencias de la primera fila.
+
+## Verificacion
+- 85 pruebas con SQLite y 81 con JSON, incluido un Excel con 12 tipos de error y un recorrido completo en navegador.
+
+---
+
 # Cambios v14 (Fase 5: rediseno visual)
 
 ## Nuevo

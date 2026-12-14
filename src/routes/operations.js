@@ -1,8 +1,8 @@
-import { applyStockMovement, createSale, currentRegister, logActivity, safeOperationDate } from '../domain.js';
-import { verifyPassword } from '../security.js';
+import { applyStockMovement, createSale, currentRegister, logActivity, registerExpected, safeOperationDate } from '../domain.js';
+import { approver } from '../authorize.js';
 import { OFFLINE_MAX_AGE_DAYS } from '../config.js';
 import { nextId, saveData } from '../store.js';
-import { requireAuth, requirePermission, sendError } from '../middleware.js';
+import { requireAuth, requirePermission, sendError, requireModule } from '../middleware.js';
 import { permissionsByRole } from '../config.js';
 import { now } from '../security.js';
 
@@ -31,12 +31,13 @@ export default function register(app) {
     }
     // IMPORTANTE: el cajero solo devuelve con usuario y contrasena de quien administra inventario (control anti fraude).
     let supervisor = null;
-    if (!permissionsByRole[req.user.role]?.includes('inventory')) {
-      const candidate = data.users.find((u) => u.active && u.username.toLowerCase() === String(req.body.supervisor_username || '').trim().toLowerCase());
-      const ok = candidate && permissionsByRole[candidate.role]?.includes('inventory') && verifyPassword(String(req.body.supervisor_password || ''), candidate.password_hash);
-      if (!ok) return res.status(403).json({ error: 'La devolucion necesita la autorizacion del dueno (usuario y contrasena)', code: 'SUPERVISOR_REQUIRED' });
-      supervisor = candidate;
+    try {
+      supervisor = approver(data, req);
+    } catch (error) {
+      return res.status(error.status || 400).json({ error: error.message });
     }
+    if (!supervisor) return res.status(403).json({ error: 'La devolucion necesita la autorizacion del dueno (usuario y contrasena)', code: 'SUPERVISOR_REQUIRED' });
+    if (supervisor.id === req.user.id) supervisor = null;
     const destination = req.body.destination === 'merma' ? 'merma' : 'inventario';
     const refund = Number((Number(saleItem.net_subtotal ?? saleItem.subtotal) / Number(saleItem.quantity) * quantity).toFixed(2));
     const timestamp = now();
@@ -73,9 +74,23 @@ export default function register(app) {
       }, req.user.username, timestamp);
     }
     const register = currentRegister(data);
+    let cashRefund = refund;
+    const debt = data.credit_movements.find((m) => m.type === 'cargo' && m.sale_id === sale.id);
+    if (debt && debt.amount - debt.paid > 0.0049) {
+      const relief = Math.min(refund, Number((debt.amount - debt.paid).toFixed(2)));
+      const customer = data.customers.find((c) => c.id === debt.customer_id);
+      debt.paid = Number((debt.paid + relief).toFixed(2));
+      data.credit_movements.push({
+        id: nextId(data, 'credit_movements'), customer_id: debt.customer_id, type: 'abono', source: 'devolucion', amount: relief, paid: relief,
+        sale_id: sale.id, register_session_id: register?.id || null, promised_date: null, method: null, note: `Devolucion ${row.return_number}`, user: req.user.username, created_at: timestamp
+      });
+      cashRefund = Number((refund - relief).toFixed(2));
+      row.credit_relief = relief;
+      if (customer) logActivity(data, req.user.username, 'fiado_ajustado', `Devolucion reduce el fiado de ${customer.name} en ${relief}`, { customer_id: customer.id });
+    }
     if (register) {
-      register.returns_total = Number((Number(register.returns_total || 0) + refund).toFixed(2));
-      register.expected_cash = Number((Number(register.opening_cash) + Number(register.sales_total || 0) - Number(register.returns_total || 0)).toFixed(2));
+      register.returns_total = Number((Number(register.returns_total || 0) + cashRefund).toFixed(2));
+      register.expected_cash = registerExpected(register);
     }
     logActivity(data, req.user.username, 'devolucion', `Registro ${row.return_number} por ${refund}`, { return_id: row.id, sale_id: sale.id });
     saveData(data);
@@ -133,7 +148,7 @@ export default function register(app) {
     })));
   });
 
-  app.post('/api/power/manual-operation', requireAuth, requirePermission('power'), (req, res) => {
+  app.post('/api/power/manual-operation', requireAuth, requireModule('pos'), requirePermission('power'), (req, res) => {
     const data = req.data;
     const product = data.products.find((p) => p.id === Number(req.body.product_id) && p.active);
     if (!product) return res.status(404).json({ error: 'Producto no encontrado' });

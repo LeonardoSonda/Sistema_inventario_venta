@@ -1,7 +1,7 @@
 import { html, setHtml, $ } from './util.js';
 import { ROLE_LABELS, api, can, state, toast } from './core.js';
 import { applyGiro, loadProducts } from './inventory.js';
-import { applyPermissions, showLogin } from './session.js';
+import { applyBrand, applyPermissions, showLogin } from './session.js';
 
 export async function loadUsers() {
   if (!can('users')) return;
@@ -24,7 +24,9 @@ export async function loadSystem() {
   const info = await api('/api/system');
   state.settings = { ...state.settings, ...info.settings };
   setHtml($('#giro-select'), info.giros.map((giro) => html`<option value="${giro.id}" ${giro.id === info.settings.business_mode ? 'selected' : ''}>${giro.label}</option>`));
+  state.giroDefaults = Object.fromEntries(info.giros.map((giro) => [giro.id, giro.default_business_name]));
   $('#giro-form').elements.business_name.value = info.settings.business_name;
+  $('#business-name-form').elements.business_name.value = info.settings.business_name;
   $('#giro-current').textContent = `Giro actual: ${info.settings.giro_label}. ${info.has_sales ? 'Ya hay ventas registradas: cambiar el giro NO borra datos, solo la configuracion.' : ''}`;
   $('#giro-lock-state').textContent = info.settings.giro_locked ? 'Giro BLOQUEADO: nadie puede cambiarlo hasta que lo desbloquees.' : 'Giro desbloqueado.';
   $('#giro-lock-form').elements.locked.value = info.settings.giro_locked ? 'false' : 'true';
@@ -99,6 +101,24 @@ export function bindAdminEvents() {
       toast(error.message);
     }
   });
+  $('#giro-select').addEventListener('change', (event) => {
+    // IMPORTANTE: al cambiar de giro se sugiere el nombre de ese giro, si no el negocio se queda con el nombre anterior.
+    const defaults = Object.values(state.giroDefaults || {});
+    const field = $('#giro-form').elements.business_name;
+    if (!field.value.trim() || defaults.includes(field.value.trim())) field.value = state.giroDefaults[event.target.value] || '';
+  });
+  $('#business-name-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    try {
+      const result = await api('/api/system/business-name', { method: 'POST', body: JSON.stringify({ business_name: new FormData(event.target).get('business_name') }) });
+      state.settings = { ...state.settings, ...result.settings };
+      applyBrand();
+      await loadSystem();
+      toast('Nombre del negocio actualizado.');
+    } catch (error) {
+      toast(error.message);
+    }
+  });
   $('#giro-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = new FormData(event.target);
@@ -116,6 +136,7 @@ export function bindAdminEvents() {
       state.settings = { ...state.settings, ...result.settings };
       event.target.elements.password.value = '';
       applyGiro();
+      applyBrand();
       await loadSystem();
       await loadProducts();
       toast(`Giro aplicado. Categorias nuevas: ${result.addedCategories}, productos nuevos: ${result.addedProducts}.`);

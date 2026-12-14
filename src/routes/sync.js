@@ -1,12 +1,12 @@
 import { applyStockMovement, createSale, safeOperationDate } from '../domain.js';
 import { OFFLINE_MAX_AGE_DAYS } from '../config.js';
 import { nextId, saveData } from '../store.js';
-import { requireAuth, requirePermission } from '../middleware.js';
+import { requireAuth, requirePermission, requireModule } from '../middleware.js';
 import { permissionsByRole } from '../config.js';
 import { now } from '../security.js';
 
 export default function register(app) {
-  app.post('/api/sync/offline', requireAuth, requirePermission('pos'), (req, res) => {
+  app.post('/api/sync/offline', requireAuth, requireModule('pos'), requirePermission('pos'), (req, res) => {
     const data = req.data;
     const operations = (Array.isArray(req.body.operations) ? req.body.operations : []).slice(0, 200);
     const results = [];

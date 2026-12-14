@@ -1,0 +1,20 @@
+[Unit]
+Description=Tienda Core
+After=network.target
+
+[Service]
+Type=simple
+User=tienda
+WorkingDirectory=/home/tienda/app
+EnvironmentFile=/home/tienda/app/.env
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+ReadWritePaths=/home/tienda/app/data
+
+[Install]
+WantedBy=multi-user.target

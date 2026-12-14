@@ -29,4 +29,5 @@ Legible en un mostrador (letra de 15 px, totales grandes), comodo para turnos la
 | `cash.js`, `dashboard.js` | Caja, tablero, respaldos |
 | `offline.js` | Cola de operaciones sin conexion |
 | `admin.js` | Usuarios y sistema (solo superadmin) |
+| `customers.js`, `cashflow.js`, `importer.js` | Clientes y fiado, salidas de caja, importar Excel |
 | `util.js`, `icons.js`, `photo.js`, `scanner.js`, `barcode.js`, `ticket.js` | Utilidades |

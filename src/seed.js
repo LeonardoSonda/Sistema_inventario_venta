@@ -21,7 +21,7 @@ const COUNTER_TABLES = [
   'users', 'sessions', 'categories', 'suppliers', 'products', 'inventory_movements', 'register_sessions',
   'sales', 'sale_items', 'notifications', 'promotions', 'synced_operations', 'purchase_orders',
   'purchase_order_items', 'purchase_receipts', 'purchase_receipt_items', 'stock_lots', 'lot_consumptions',
-  'physical_counts', 'physical_count_items', 'returns', 'return_items', 'activity_logs'
+  'physical_counts', 'physical_count_items', 'returns', 'return_items', 'activity_logs', 'customers', 'credit_movements', 'cash_movements', 'formulas', 'production_orders'
 ];
 
 function bump(data, table) {
@@ -78,6 +78,7 @@ export function loadGiroCatalog(data, giroId, { withProducts = true, username = 
         tracks_inventory: tracks,
         perishable: row.perishable === true,
         allow_decimal: row.allowDecimal === true,
+        shelf_life_days: row.shelfLifeDays || null,
         equivalences: row.equivalences || [],
         attributes: row.attributes || {},
         materials: [],
@@ -112,14 +113,31 @@ export function loadGiroCatalog(data, giroId, { withProducts = true, username = 
         .filter((material) => material.product_id);
     }
   }
-  return { addedCategories, addedProducts };
+  let addedFormulas = 0;
+  if (withProducts) {
+    const byCode = new Map(data.products.map((product) => [String(product.internal_code).toUpperCase(), product]));
+    for (const row of profile.formulas || []) {
+      if (data.formulas.some((f) => f.name.toLowerCase() === row.name.toLowerCase())) continue;
+      const output = byCode.get(row.product);
+      const ingredients = row.ingredients
+        .map((line) => ({ product_id: byCode.get(line.code)?.id, quantity: line.quantity, alternatives: (line.alternatives || []).map((code) => byCode.get(code)?.id).filter(Boolean) }))
+        .filter((line) => line.product_id);
+      if (!output || !ingredients.length) continue;
+      data.formulas.push({
+        id: bump(data, 'formulas'), name: row.name, product_id: output.id, base_quantity: row.base_quantity, ingredients,
+        notes: row.notes || '', active: true, created_by: username, created_at: timestamp, updated_at: timestamp
+      });
+      addedFormulas += 1;
+    }
+  }
+  return { addedCategories, addedProducts, addedFormulas };
 }
 
 export function baseData(giroId = 'abarrotes') {
   const profile = giroProfile(giroId);
   const timestamp = now();
   const data = {
-    settings: { business_name: profile.default_business_name, business_mode: profile.id, giro_locked: false },
+    settings: { business_name: profile.default_business_name, business_mode: profile.id, giro_locked: false, default_credit_limit: 500, cash_withdraw_limit: 500, ...(profile.default_settings || {}) },
     users: [],
     sessions: [],
     categories: [],
@@ -147,6 +165,11 @@ export function baseData(giroId = 'abarrotes') {
     returns: [],
     return_items: [],
     activity_logs: [],
+    customers: [],
+    credit_movements: [],
+    cash_movements: [],
+    formulas: [],
+    production_orders: [],
     counters: Object.fromEntries(COUNTER_TABLES.map((table) => [table, 1]))
   };
   data.counters.suppliers = 2;

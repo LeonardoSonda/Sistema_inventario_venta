@@ -1,6 +1,7 @@
 import { nextId } from './store.js';
 import { now } from './security.js';
 import { giroProfile } from './giros.js';
+import { addCharge, balanceOf, cleanDate, createCustomer, limitFor, receivablesPayload } from './credit.js';
 
 export const MAX_QUANTITY = 100000;
 export const MAX_MONEY = 10000000;
@@ -329,8 +330,9 @@ export function materialsOf(data, product) {
 export function createSale(data, payload, username, options = {}) {
   const items = Array.isArray(payload.items) ? payload.items : [];
   if (!items.length) throw new Error('El carrito esta vacio');
-  const register = currentRegister(data);
-  if (!register) throw new Error('Primero abre caja');
+  const remision = options.channel === 'remision';
+  const register = remision ? null : currentRegister(data);
+  if (!remision && !register) throw new Error('Primero abre caja');
   if (payload.offline_client_id && data.sales.some((sale) => sale.offline_client_id === payload.offline_client_id)) {
     return { duplicated: true, sale: data.sales.find((sale) => sale.offline_client_id === payload.offline_client_id), items: [] };
   }
@@ -377,24 +379,56 @@ export function createSale(data, payload, username, options = {}) {
     }
   }
   const subtotal = Number(loaded.reduce((sum, item) => sum + item.subtotal, 0).toFixed(2));
-  const { discount, promotion } = calculateTicketDiscount(data, subtotal, new Date(timestamp));
+  const { discount, promotion } = remision ? { discount: 0, promotion: null } : calculateTicketDiscount(data, subtotal, new Date(timestamp));
   const total = Number(Math.max(0, subtotal - discount).toFixed(2));
-  const amountReceived = Number(payload.amount_received || 0);
-  if (!Number.isFinite(amountReceived) || amountReceived < total) throw new Error('El efectivo recibido es menor al total');
-  if (amountReceived > MAX_MONEY) throw new Error('El efectivo recibido es demasiado alto');
+  const wantsCredit = payload.credit === true;
+  const amountReceived = remision && !wantsCredit ? total : Number(payload.amount_received || 0);
+  let customer = null;
+  let creditAmount = 0;
+  let promisedDate = null;
+  if (wantsCredit) {
+    if (options.offline) throw new Error('El fiado necesita conexion al servidor');
+    if (!Number.isFinite(amountReceived) || amountReceived < 0 || amountReceived >= total) throw new Error('En fiado el pago inicial debe ser menor al total');
+    creditAmount = Number((total - amountReceived).toFixed(2));
+    promisedDate = cleanDate(payload.promised_date);
+    const existing = payload.customer_id ? data.customers.find((c) => c.id === Number(payload.customer_id) && c.active) : null;
+    if (payload.customer_id && !existing) throw new Error('Cliente no encontrado');
+    if (!existing && !payload.new_customer) throw new Error(remision ? 'Elige o registra al cliente' : 'Elige o registra al cliente que se lleva el fiado');
+    customer = existing || createCustomer(data, { name: payload.new_customer.name, phone: payload.new_customer.phone }, username);
+    const limit = limitFor(data, customer);
+    const after = balanceOf(data, customer.id) + creditAmount;
+    if (after > limit + 0.0049 && !options.canExceedCredit) {
+      const error = new Error(`El fiado de ${customer.name} llegaria a $${after.toFixed(2)} y su limite es $${limit.toFixed(2)}. Necesita autorizacion del dueno.`);
+      error.code = 'CREDIT_LIMIT';
+      throw error;
+    }
+  } else if (remision) {
+    customer = payload.customer_id ? data.customers.find((c) => c.id === Number(payload.customer_id) && c.active) : null;
+    if (payload.customer_id && !customer) throw new Error('Cliente no encontrado');
+    if (!customer && payload.new_customer) customer = createCustomer(data, { name: payload.new_customer.name, phone: payload.new_customer.phone }, username);
+  } else {
+    if (!Number.isFinite(amountReceived) || amountReceived < total) throw new Error('El efectivo recibido es menor al total');
+    if (amountReceived > MAX_MONEY) throw new Error('El efectivo recibido es demasiado alto');
+  }
 
+  const saleId = nextId(data, 'sales');
   const sale = {
-    id: nextId(data, 'sales'),
-    sale_number: options.saleNumber || `V-${Date.now()}`,
+    id: saleId,
+    channel: remision ? 'remision' : 'mostrador',
+    sale_number: options.saleNumber || (remision ? `R-${String(saleId).padStart(5, '0')}` : `V-${Date.now()}`),
     user: username,
     subtotal,
     discount,
     promotion_name: promotion?.name || null,
     total,
-    payment_method: 'efectivo',
+    payment_method: wantsCredit ? (amountReceived > 0 ? 'mixto' : 'fiado') : (remision ? 'contado' : 'efectivo'),
     amount_received: amountReceived,
-    change_due: Number((amountReceived - total).toFixed(2)),
-    register_session_id: register.id,
+    change_due: wantsCredit ? 0 : Number((amountReceived - total).toFixed(2)),
+    credit_amount: creditAmount,
+    customer_id: customer?.id || null,
+    customer_name: customer?.name || null,
+    promised_date: promisedDate,
+    register_session_id: register?.id || null,
     status: 'completada',
     offline_client_id: payload.offline_client_id || null,
     created_at: timestamp
@@ -474,8 +508,15 @@ export function createSale(data, payload, username, options = {}) {
     }
   }
 
-  register.sales_total = Number((Number(register.sales_total) + total).toFixed(2));
-  register.expected_cash = Number((Number(register.opening_cash) + Number(register.sales_total) - Number(register.returns_total || 0)).toFixed(2));
+  if (wantsCredit) {
+    addCharge(data, customer, { amount: creditAmount, saleId: sale.id, registerId: register?.id || null, promisedDate, user: username, note: `Venta ${sale.sale_number}` });
+    if (register) register.credit_sales_total = Number((Number(register.credit_sales_total || 0) + creditAmount).toFixed(2));
+    sale.customer_balance = balanceOf(data, customer.id);
+  }
+  if (register) {
+    register.sales_total = Number((Number(register.sales_total) + total).toFixed(2));
+    register.expected_cash = registerExpected(register);
+  }
   logActivity(data, username, 'venta', `Registro venta ${sale.sale_number} por ${total}`, { sale_id: sale.id, total });
   return {
     sale,
@@ -507,6 +548,11 @@ export function saleItemsFor(data, sales) {
 export function salesSince(data, days) {
   const start = startOfLocalDay(-(days - 1));
   return data.sales.filter((sale) => sale.status === 'completada' && new Date(sale.created_at) >= start);
+}
+
+export function registerExpected(register) {
+  const cashSales = Number(register.sales_total || 0) - Number(register.credit_sales_total || 0);
+  return Number((Number(register.opening_cash || 0) + cashSales + Number(register.credit_payments_total || 0) - Number(register.returns_total || 0) - Number(register.withdrawals_total || 0)).toFixed(2));
 }
 
 export function currentRegister(data) {
@@ -637,7 +683,7 @@ export function dashboardPayload(data) {
       title: 'Caja',
       tone: register ? 'info' : 'warn',
       count: register ? 1 : 0,
-      text: register ? `Caja abierta. Esperado ${Number((Number(register.opening_cash) + Number(register.sales_total || 0) - Number(register.returns_total || 0)).toFixed(2))}` : 'Caja cerrada.',
+      text: register ? `Caja abierta. Esperado ${registerExpected(register)}` : 'Caja cerrada.',
       items: register ? [`Ventas ${register.sales_total}`, `Apertura ${register.opening_cash}`] : ['Abre caja antes de vender.']
     }
   ];
@@ -649,7 +695,8 @@ export function dashboardPayload(data) {
     cashFlow: { income: total, estimatedCosts: inventoryCost, balance: profit },
     ticketAverage: todaysSales.length ? Number((total / todaysSales.length).toFixed(2)) : 0,
     openRegister: register,
-    cashExpected: register ? Number((Number(register.opening_cash) + Number(register.sales_total) - Number(register.returns_total || 0)).toFixed(2)) : 0,
+    receivables: receivablesPayload(data),
+    cashExpected: register ? registerExpected(register) : 0,
     dailySales,
     heatmap,
     serviceBreakdown: { services: servicesTotal, products: productsTotal },

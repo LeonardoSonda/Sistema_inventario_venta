@@ -5,6 +5,7 @@ import { loadData, saveData, normalizeData, writeJsonAtomic, createFullSnapshot 
 import { verifyPassword } from '../security.js';
 import { requireAuth, requirePermission, sendError } from '../middleware.js';
 import { dashboardPayload, logActivity } from '../domain.js';
+import { productionSummary } from '../production.js';
 
 const SAFE_NAME = /^[A-Za-z0-9._-]+\.json$/;
 
@@ -110,6 +111,6 @@ export default function register(app) {
   });
 
   app.get('/api/dashboard', requireAuth, requirePermission('dashboard'), (req, res) => {
-    res.json(dashboardPayload(req.data));
+    res.json({ ...dashboardPayload(req.data), production: productionSummary(req.data) });
   });
 }

@@ -64,7 +64,15 @@ export function renderCart() {
   $('#cart-fab-total').textContent = money(totals.total);
   $('#promotion-message').textContent = totals.promotion ? `Promocion aplicada: ${totals.promotion.name}` : '';
   const received = Number($('#cash-input').value || 0);
-  $('#change').textContent = money(Math.max(0, received - totals.total));
+  if (creditOn()) {
+    $('#change-label').textContent = 'Quedara a fiado';
+    $('#cash-label').textContent = 'Pago ahora (puede ser 0)';
+    $('#change').textContent = money(Math.max(0, totals.total - received));
+  } else {
+    $('#change-label').textContent = 'Cambio';
+    $('#cash-label').textContent = 'Efectivo recibido';
+    $('#change').textContent = money(Math.max(0, received - totals.total));
+  }
   renderIcons();
 }
 
@@ -135,29 +143,29 @@ export function bindPosEvents() {
   $('#charge-button').addEventListener('click', async () => {
     try {
       const totals = cartTotals();
-      if (Number($('#cash-input').value || 0) < totals.total) throw new Error('El efectivo recibido es menor al total');
-      const response = await api('/api/sales', {
-        method: 'POST',
-        body: JSON.stringify({
-          amount_received: Number($('#cash-input').value || 0),
-          items: state.cart.map((item) => ({ product_id: item.product.id, quantity: item.quantity, unit: item.unit }))
-        })
-      });
+      const credit = creditOn();
+      const paid = Number($('#cash-input').value || 0);
+      if (credit) {
+        if (!$('#credit-customer').value.trim()) throw new Error('Escribe el nombre del cliente que se lleva el fiado');
+        if (paid >= totals.total) throw new Error('Si paga completo no es fiado: desmarca "Vender a fiado"');
+      } else if (paid < totals.total) {
+        throw new Error('El efectivo recibido es menor al total');
+      }
+      const response = await api('/api/sales', { method: 'POST', body: JSON.stringify(salePayload()) });
       state.cart = [];
       $('#cash-input').value = '';
+      resetCreditBox();
       renderCart();
       const data = await api('/api/bootstrap');
       state.register = data.register;
       updateRegisterUi();
       await loadProducts();
       printTicket(response);
-      toast('Venta registrada.');
+      toast(credit ? `Venta a fiado registrada. ${response.sale.customer_name} debe ${money(response.sale.customer_balance)}.` : 'Venta registrada.');
     } catch (error) {
-      if (error.offline && state.cart.length && state.register?.status === 'abierta') {
-        const operation = queueOperation('sale', {
-          amount_received: Number($('#cash-input').value || 0),
-          items: state.cart.map((item) => ({ product_id: item.product.id, quantity: item.quantity, unit: item.unit }))
-        });
+      if (error.code === 'SUPERVISOR_REQUIRED') $('#credit-supervisor').classList.remove('hidden');
+      if (error.offline && !creditOn() && state.cart.length && state.register?.status === 'abierta') {
+        const operation = queueOperation('sale', salePayload());
         printTicket(buildLocalSaleResponse(operation));
         state.cart = [];
         $('#cash-input').value = '';
@@ -165,7 +173,64 @@ export function bindPosEvents() {
         toast('Venta guardada en modo energia. Sincronizala cuando vuelva el servidor.');
         return;
       }
-      toast(error.message);
+      toast(error.offline && creditOn() ? 'El fiado necesita conexion al servidor.' : error.message);
     }
   });
+}
+
+export const creditOn = () => $('#credit-toggle').checked;
+
+export function matchedCustomer() {
+  const name = $('#credit-customer').value.trim().toLowerCase();
+  return (state.customers || []).find((c) => c.name.toLowerCase() === name) || null;
+}
+
+export function updateCreditInfo() {
+  const customer = matchedCustomer();
+  const name = $('#credit-customer').value.trim();
+  $('#credit-phone').disabled = Boolean(customer);
+  $('#credit-customer-info').textContent = customer
+    ? `${customer.name} debe ${money(customer.balance)}. Limite de fiado: ${money(customer.credit_limit_effective)}.${customer.overdue ? ' Tiene un pago vencido.' : ''}`
+    : name ? 'Cliente nuevo: se registrara al cobrar.' : 'Si es un cliente nuevo, solo escribe su nombre.';
+}
+
+export async function loadCreditCustomers() {
+  state.customers = await api('/api/customers');
+  setHtml($('#credit-customers'), state.customers.map((c) => html`<option value="${c.name}"></option>`));
+}
+
+export function resetCreditBox() {
+  for (const id of ['#credit-customer', '#credit-phone', '#credit-due', '#credit-sup-user', '#credit-sup-pass']) $(id).value = '';
+  $('#credit-supervisor').classList.add('hidden');
+  $('#credit-phone').disabled = false;
+  loadCreditCustomers().catch(() => {});
+  updateCreditInfo();
+}
+
+export function salePayload() {
+  const payload = {
+    amount_received: Number($('#cash-input').value || 0),
+    items: state.cart.map((item) => ({ product_id: item.product.id, quantity: item.quantity, unit: item.unit }))
+  };
+  if (!creditOn()) return payload;
+  payload.credit = true;
+  const customer = matchedCustomer();
+  if (customer) payload.customer_id = customer.id;
+  else payload.new_customer = { name: $('#credit-customer').value.trim(), phone: $('#credit-phone').value.trim() };
+  if ($('#credit-due').value) payload.promised_date = $('#credit-due').value;
+  if ($('#credit-sup-user').value) {
+    payload.supervisor_username = $('#credit-sup-user').value;
+    payload.supervisor_password = $('#credit-sup-pass').value;
+  }
+  return payload;
+}
+
+export function bindCreditEvents() {
+  $('#credit-toggle').addEventListener('change', async () => {
+    $('#credit-box').classList.toggle('hidden', !creditOn());
+    if (creditOn()) await loadCreditCustomers().catch((error) => toast(error.message));
+    updateCreditInfo();
+    renderCart();
+  });
+  $('#credit-customer').addEventListener('input', updateCreditInfo);
 }

@@ -17,10 +17,12 @@ export function nextId(data, table) {
 
 // IMPORTANTE: normalizeData corre en CADA peticion; no meter hashing ni trabajo pesado aqui.
 export function normalizeData(data) {
-  const settings = { business_name: 'Mi negocio', business_mode: 'abarrotes', giro_locked: false, ...(data.settings || {}) };
+  const settings = { business_name: 'Mi negocio', business_mode: 'abarrotes', giro_locked: false, default_credit_limit: 500, cash_withdraw_limit: 500, ...(data.settings || {}) };
   delete settings.show_business_mode_selector;
   if (!GIRO_IDS.includes(settings.business_mode)) settings.business_mode = 'abarrotes';
   settings.giro_locked = settings.giro_locked === true;
+  settings.default_credit_limit = Number.isFinite(Number(settings.default_credit_limit)) ? Number(settings.default_credit_limit) : 500;
+  settings.cash_withdraw_limit = Number.isFinite(Number(settings.cash_withdraw_limit)) ? Number(settings.cash_withdraw_limit) : 500;
   data.settings = settings;
 
   for (const table of TABLES) data[table] ||= [];
@@ -48,6 +50,7 @@ export function normalizeData(data) {
     product.item_type ||= product.tracks_inventory === false ? 'servicio' : 'producto';
     product.equivalences ||= [];
     product.brand ||= '';
+    product.shelf_life_days = Number.isInteger(product.shelf_life_days) && product.shelf_life_days > 0 ? product.shelf_life_days : null;
     product.attributes ||= {};
     product.materials ||= [];
     product.perishable = product.perishable === true;

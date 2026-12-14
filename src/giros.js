@@ -4,7 +4,8 @@ export const GIROS = {
     id: 'abarrotes',
     label: 'Abarrotes',
     default_business_name: 'Abarrotes Demo',
-    features: { services: false, expiry: true, materials: false, bulk: true },
+    features: { services: false, expiry: true, materials: false, bulk: true, production: false },
+    modules: { inventory: true, pos: true, orders: false, production: false, customers: true, returns: true, purchases: true, counts: true, import: true, dashboard: true },
     units: ['pieza', 'kilo', 'gramo', 'litro', 'paquete', 'caja', 'cartera'],
     fields: [
       { key: 'contenido', label: 'Contenido (45 g, 600 ml...)', type: 'text' },
@@ -49,7 +50,8 @@ export const GIROS = {
     id: 'papeleria',
     label: 'Papeleria',
     default_business_name: 'Papeleria Demo',
-    features: { services: true, expiry: false, materials: true, bulk: false },
+    features: { services: true, expiry: false, materials: true, bulk: false, production: false },
+    modules: { inventory: true, pos: true, orders: false, production: false, customers: true, returns: true, purchases: true, counts: true, import: true, dashboard: true },
     units: ['pieza', 'hoja', 'paquete', 'caja', 'millar', 'metro', 'servicio'],
     fields: [
       { key: 'formato', label: 'Formato / medida', type: 'select', options: ['Carta', 'Oficio', 'A4', 'Doble carta', 'Otro'] },
@@ -90,7 +92,8 @@ export const GIROS = {
     id: 'mascotas',
     label: 'Tienda de mascotas',
     default_business_name: 'Mascotas Demo',
-    features: { services: true, expiry: true, materials: false, bulk: true },
+    features: { services: true, expiry: true, materials: false, bulk: true, production: false },
+    modules: { inventory: true, pos: true, orders: false, production: false, customers: true, returns: true, purchases: true, counts: true, import: true, dashboard: true },
     units: ['pieza', 'kilo', 'gramo', 'bulto', 'litro', 'servicio'],
     fields: [
       { key: 'especie', label: 'Especie', type: 'select', options: ['Perro', 'Gato', 'Ave', 'Pez', 'Roedor', 'Otro'] },
@@ -126,13 +129,66 @@ export const GIROS = {
       { code: 'SERV-BANO', name: 'Bano canino', category: 5, cost: 0, price: 180, type: 'servicio', unit: 'servicio', attributes: { especie: 'Perro', tamano: 'Todos' } },
       { code: 'SERV-CORTE', name: 'Corte de pelo', category: 5, cost: 0, price: 220, type: 'servicio', unit: 'servicio', attributes: { especie: 'Perro', tamano: 'Todos' } }
     ]
+  },
+  industrial: {
+    id: 'industrial',
+    label: 'Industrial (produccion)',
+    default_business_name: 'Industria Demo',
+    default_settings: { default_credit_limit: 100000, cash_withdraw_limit: 0 },
+    features: { services: false, expiry: true, materials: false, bulk: true, production: true },
+    modules: { inventory: true, pos: false, orders: true, production: true, customers: true, returns: true, purchases: true, counts: true, import: true, dashboard: true },
+    units: ['kg', 'g', 'litro', 'ml', 'pieza', 'garrafa', 'tambo', 'cubeta', 'saco', 'caja'],
+    fields: [
+      { key: 'ubicacion', label: 'Ubicacion en almacen', type: 'text' },
+      { key: 'presentacion', label: 'Presentacion (tambo 200 L, saco 25 kg...)', type: 'text' },
+      { key: 'hoja_seguridad', label: 'Hoja de seguridad (nota o enlace)', type: 'text' }
+    ],
+    labels: {
+      newProduct: 'Nueva materia prima o producto terminado',
+      editProduct: 'Editar materia prima o producto terminado',
+      scanPlaceholder: 'Codigo o nombre',
+      searchPlaceholder: 'Buscar materia prima, producto o codigo',
+      stockHelp: 'Registra el lote y la caducidad en cada entrada de materia prima.'
+    },
+    categories: [
+      ['Materia prima', 'Quimicos e insumos para producir'],
+      ['Producto terminado', 'Lo que se produce y se vende']
+    ],
+    products: [
+      { code: 'MP-LAURIL', name: 'Lauril', brand: '', category: 1, cost: 38, price: 0, stock: 400, min: 60, max: 800, reorder: 120, unit: 'kg', perishable: true, shelfDays: 730, allowDecimal: true, equivalences: [], attributes: { ubicacion: 'Almacen de materia prima' } },
+      { code: 'MP-AMIDA', name: 'Amida de coco', brand: '', category: 1, cost: 60, price: 0, stock: 60, min: 10, max: 150, reorder: 20, unit: 'kg', perishable: true, shelfDays: 730, allowDecimal: true, equivalences: [], attributes: { ubicacion: 'Almacen de materia prima' } },
+      { code: 'MP-OXIDO', name: 'Oxido de amina', brand: '', category: 1, cost: 75, price: 0, stock: 60, min: 10, max: 150, reorder: 20, unit: 'kg', perishable: true, shelfDays: 730, allowDecimal: true, equivalences: [], attributes: { ubicacion: 'Almacen de materia prima' } },
+      { code: 'MP-SAL', name: 'Sal', brand: '', category: 1, cost: 6, price: 0, stock: 300, min: 50, max: 600, reorder: 100, unit: 'kg', perishable: false, shelfDays: 730, allowDecimal: true, equivalences: [], attributes: { ubicacion: 'Almacen de materia prima' } },
+      { code: 'MP-ACIDO', name: 'Acido dodecil benceno', brand: '', category: 1, cost: 55, price: 0, stock: 60, min: 10, max: 150, reorder: 20, unit: 'kg', perishable: true, shelfDays: 730, allowDecimal: true, equivalences: [], attributes: { ubicacion: 'Almacen de materia prima' } },
+      { code: 'MP-SOSA', name: 'Sosa caustica', brand: '', category: 1, cost: 30, price: 0, stock: 25, min: 5, max: 60, reorder: 10, unit: 'kg', perishable: true, shelfDays: 730, allowDecimal: true, equivalences: [], attributes: { ubicacion: 'Almacen de materia prima' } },
+      { code: 'MP-CONSERV', name: 'Conservador', brand: '', category: 1, cost: 120, price: 0, stock: 10, min: 2, max: 30, reorder: 4, unit: 'kg', perishable: true, shelfDays: 730, allowDecimal: true, equivalences: [], attributes: { ubicacion: 'Almacen de materia prima' } },
+      { code: 'MP-NONIL', name: 'Nonil fenol 10 moles', brand: '', category: 1, cost: 70, price: 0, stock: 40, min: 8, max: 100, reorder: 15, unit: 'kg', perishable: true, shelfDays: 730, allowDecimal: true, equivalences: [], attributes: { ubicacion: 'Almacen de materia prima' } },
+      { code: 'MP-COLOR', name: 'Colorante', brand: '', category: 1, cost: 200, price: 0, stock: 5, min: 1, max: 15, reorder: 2, unit: 'kg', perishable: true, shelfDays: 730, allowDecimal: true, equivalences: [], attributes: { ubicacion: 'Almacen de materia prima' } },
+      { code: 'MP-FRAG-LIMON', name: 'Fragancia limon', brand: '', category: 1, cost: 180, price: 0, stock: 10, min: 2, max: 30, reorder: 4, unit: 'kg', perishable: true, shelfDays: 730, allowDecimal: true, equivalences: [], attributes: { ubicacion: 'Almacen de materia prima' } },
+      { code: 'MP-FRAG-LAVANDA', name: 'Fragancia lavanda', brand: '', category: 1, cost: 180, price: 0, stock: 10, min: 2, max: 30, reorder: 4, unit: 'kg', perishable: true, shelfDays: 730, allowDecimal: true, equivalences: [], attributes: { ubicacion: 'Almacen de materia prima' } },
+      { code: 'MP-FRAG-PINO', name: 'Fragancia pino', brand: '', category: 1, cost: 180, price: 0, stock: 10, min: 2, max: 30, reorder: 4, unit: 'kg', perishable: true, shelfDays: 730, allowDecimal: true, equivalences: [], attributes: { ubicacion: 'Almacen de materia prima' } },
+      { code: 'MP-FRAG-FLORAL', name: 'Fragancia floral', brand: '', category: 1, cost: 180, price: 0, stock: 10, min: 2, max: 30, reorder: 4, unit: 'kg', perishable: true, shelfDays: 730, allowDecimal: true, equivalences: [], attributes: { ubicacion: 'Almacen de materia prima' } },
+      { code: 'MP-FRAG-FRUTAL', name: 'Fragancia frutal', brand: '', category: 1, cost: 180, price: 0, stock: 10, min: 2, max: 30, reorder: 4, unit: 'kg', perishable: true, shelfDays: 730, allowDecimal: true, equivalences: [], attributes: { ubicacion: 'Almacen de materia prima' } },
+      { code: 'PT-DET-NEUTRO', name: 'Detergente neutro', brand: '', category: 2, cost: 0, price: 22, stock: 0, min: 100, max: 2000, reorder: 200, unit: 'litro', perishable: true, shelfLifeDays: 365, allowDecimal: true, equivalences: [{ unit: 'garrafa', factor: 20 }, { unit: 'tambo', factor: 200 }], attributes: { presentacion: 'A granel' } },
+      { code: 'PT-DET-TRASTES', name: 'Detergente para trastes', brand: '', category: 2, cost: 0, price: 26, stock: 0, min: 100, max: 2000, reorder: 200, unit: 'litro', perishable: true, shelfLifeDays: 365, allowDecimal: true, equivalences: [{ unit: 'garrafa', factor: 20 }, { unit: 'tambo', factor: 200 }], attributes: { presentacion: 'A granel' } },
+      { code: 'PT-DET-ROPA', name: 'Detergente para ropa', brand: '', category: 2, cost: 0, price: 28, stock: 0, min: 100, max: 2000, reorder: 200, unit: 'litro', perishable: true, shelfLifeDays: 365, allowDecimal: true, equivalences: [{ unit: 'garrafa', factor: 20 }, { unit: 'tambo', factor: 200 }], attributes: { presentacion: 'A granel' } },
+      { code: 'PT-SHAMPOO-AUTO', name: 'Shampoo para autos', brand: '', category: 2, cost: 0, price: 24, stock: 0, min: 100, max: 2000, reorder: 200, unit: 'litro', perishable: true, shelfLifeDays: 365, allowDecimal: true, equivalences: [{ unit: 'garrafa', factor: 20 }, { unit: 'tambo', factor: 200 }], attributes: { presentacion: 'A granel' } },
+      { code: 'PT-LIMP-PISOS', name: 'Limpiador de pisos', brand: '', category: 2, cost: 0, price: 18, stock: 0, min: 100, max: 2000, reorder: 200, unit: 'litro', perishable: true, shelfLifeDays: 365, allowDecimal: true, equivalences: [{ unit: 'garrafa', factor: 20 }, { unit: 'tambo', factor: 200 }], attributes: { presentacion: 'A granel' } }
+    ],
+    formulas: [
+      { name: 'Detergente neutro', product: 'PT-DET-NEUTRO', base_quantity: 100, ingredients: [{ code: 'MP-LAURIL', quantity: 18 }, { code: 'MP-AMIDA', quantity: 1 }, { code: 'MP-OXIDO', quantity: 1 }, { code: 'MP-SAL', quantity: 4 }, { code: 'MP-ACIDO', quantity: 1 }, { code: 'MP-SOSA', quantity: 0.1 }, { code: 'MP-CONSERV', quantity: 0.1 } ], notes: 'Base para 100 litros; el resto es agua (no se controla).' },
+      { name: 'Detergente para trastes (limon)', product: 'PT-DET-TRASTES', base_quantity: 100, ingredients: [{ code: 'MP-LAURIL', quantity: 18 }, { code: 'MP-AMIDA', quantity: 1 }, { code: 'MP-OXIDO', quantity: 1 }, { code: 'MP-SAL', quantity: 4 }, { code: 'MP-ACIDO', quantity: 1 }, { code: 'MP-SOSA', quantity: 0.1 }, { code: 'MP-CONSERV', quantity: 0.1 }, { code: 'MP-FRAG-LIMON', quantity: 0.5, alternatives: ['MP-FRAG-LAVANDA', 'MP-FRAG-PINO', 'MP-FRAG-FLORAL', 'MP-FRAG-FRUTAL'] }], notes: 'Base neutra + fragancia. CONFIRMAR con el cliente la cantidad de fragancia.' },
+      { name: 'Detergente para ropa', product: 'PT-DET-ROPA', base_quantity: 100, ingredients: [{ code: 'MP-LAURIL', quantity: 18 }, { code: 'MP-AMIDA', quantity: 1 }, { code: 'MP-OXIDO', quantity: 1 }, { code: 'MP-SAL', quantity: 4 }, { code: 'MP-ACIDO', quantity: 1 }, { code: 'MP-SOSA', quantity: 0.1 }, { code: 'MP-CONSERV', quantity: 0.1 }, { code: 'MP-FRAG-LIMON', quantity: 0.5, alternatives: ['MP-FRAG-LAVANDA', 'MP-FRAG-PINO', 'MP-FRAG-FLORAL', 'MP-FRAG-FRUTAL'] }, { code: 'MP-COLOR', quantity: 0.05 }], notes: 'Base neutra + fragancia a elegir + colorante. CONFIRMAR cantidades y la variante Zote.' },
+      { name: 'Shampoo para autos', product: 'PT-SHAMPOO-AUTO', base_quantity: 100, ingredients: [{ code: 'MP-LAURIL', quantity: 18 }, { code: 'MP-AMIDA', quantity: 1 }, { code: 'MP-OXIDO', quantity: 1 }, { code: 'MP-SAL', quantity: 4 }, { code: 'MP-ACIDO', quantity: 1 }, { code: 'MP-SOSA', quantity: 0.1 }, { code: 'MP-CONSERV', quantity: 0.1 }, { code: 'MP-COLOR', quantity: 0.05 }], notes: 'Base neutra sin fragancia, solo colorante. CONFIRMAR cantidad de colorante.' },
+      { name: 'Limpiador de pisos', product: 'PT-LIMP-PISOS', base_quantity: 100, ingredients: [{ code: 'MP-LAURIL', quantity: 1 }, { code: 'MP-NONIL', quantity: 0.5 }, { code: 'MP-FRAG-LIMON', quantity: 0.5, alternatives: ['MP-FRAG-LAVANDA', 'MP-FRAG-PINO', 'MP-FRAG-FLORAL', 'MP-FRAG-FRUTAL'] }, { code: 'MP-CONSERV', quantity: 0.1 }], notes: 'La fragancia se elige entre 5 al producir.' }
+    ]
   }
 };
 
 export const GIRO_IDS = Object.keys(GIROS);
 export const giroProfile = (id) => GIROS[id] || GIROS.abarrotes;
-export const GRANEL_UNITS = ['kilo', 'kg', 'gramo', 'litro', 'metro'];
+export const GRANEL_UNITS = ['kilo', 'kg', 'g', 'gramo', 'litro', 'ml', 'metro'];
 export const profileForClient = (id) => {
-  const { label, features, units, fields, labels } = giroProfile(id);
-  return { giro_label: label, giro_features: features, giro_units: units, giro_fields: fields, giro_labels: labels };
+  const { label, features, modules, units, fields, labels } = giroProfile(id);
+  return { giro_label: label, giro_features: features, giro_modules: modules, giro_units: units, giro_fields: fields, giro_labels: labels };
 };

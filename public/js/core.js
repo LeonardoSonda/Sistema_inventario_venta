@@ -6,6 +6,11 @@ export const PENDING_KEY = 'tienda_pending_operations';
 export const state = {
   user: null,
   pendingPhoto: null,
+  customers: [],
+  formulas: [],
+  orderLines: [],
+  recentOrders: [],
+  withdrawals: [],
   suggestions: [],
   stopScanner: null,
   materials: [],
